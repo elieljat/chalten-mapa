@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Web de muestra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#14191c;--paper:#f6f2ea;--c:#ff7a3d;--mute:#6b7378;--line:rgba(20,25,28,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+#demo{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:#ffd98a;color:#3a2a00;font-size:13px;font-weight:500}
+#demo a{font-weight:600;white-space:nowrap}
+header{position:relative;min-height:62vh;display:flex;align-items:flex-end;padding:28px 20px;color:#fff;background:var(--ink) center/cover no-repeat;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.7) 100%)}
+header.plain{background-image:radial-gradient(120% 80% at 80% 0%,color-mix(in srgb,var(--c) 55%,transparent),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px)}
+header>div{position:relative;max-width:900px;margin:0 auto;width:100%}
+.kind{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+h1{font:400 clamp(48px,12vw,96px)/.95 'Instrument Serif',serif;margin:8px 0 14px}
+.lead{max-width:36ch;font-size:18px;opacity:.92;margin:0 0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:10px;background:var(--c);color:#1a0b03;font-weight:600;text-decoration:none;border:0;font-size:15px}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+main{max-width:900px;margin:0 auto;padding:12px 20px 60px}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+h2{font:400 34px/1.1 'Instrument Serif',serif;margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.card b{display:block;font-size:17px}
+.card .p{font:400 28px 'Instrument Serif',serif;margin-top:6px}
+.card small{color:var(--mute)}
+dl{display:grid;grid-template-columns:110px 1fr;gap:8px 16px;margin:0}
+dt{color:var(--mute);font-size:14px}
+dd{margin:0}
+form{display:grid;gap:10px;max-width:460px}
+label{font-size:13px;color:var(--mute)}
+input,textarea{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:30px 20px 50px}
+</style>
+</head>
+<body>
+<div id="demo"><span>Web de muestra · negocio ficticio</span><a href="guia.html">← Volver al mapa</a></div>
+<header id="hd"><div>
+  <div class="kind" id="kind"></div>
+  <h1 id="name"></h1>
+  <p class="lead" id="lead"></p>
+  <a class="btn" href="#contacto" id="cta">Consultar</a>
+</div></header>
+<main>
+  <section><h2 id="t1">Qué ofrecemos</h2><div class="grid" id="offer"></div></section>
+  <section><h2>Datos útiles</h2><dl id="facts"></dl></section>
+  <section id="contacto"><h2>Contacto</h2>
+    <p>En una web real, este formulario llega por WhatsApp o mail al prestador. Acá no envía nada.</p>
+    <form onsubmit="event.preventDefault(); this.querySelector('button').textContent='Muestra: no se envió nada'">
+      <div><label for="n">Nombre</label><input id="n" autocomplete="off"></div>
+      <div><label for="m">Consulta</label><textarea id="m" rows="4"></textarea></div>
+      <button class="btn" type="submit">Enviar consulta</button>
+    </form>
+  </section>
+</main>
+<footer>Maqueta · Todos los nombres, precios y datos de esta página son ficticios.</footer>
+
+<script src="data.js"></script>
+<script>
+const G = window.GUIA, id = new URLSearchParams(location.search).get('id');
+const $ = s => document.getElementById(s);
+const add = (parent, html) => parent.insertAdjacentHTML('beforeend', html);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const prov = G.providers[id], place = G.places.find(p => p.id === id);
+if (prov) {
+  const routes = Object.entries(G.routes).filter(([k]) => prov.prices[k]);
+  const photo = routes[0][1].photo.replace('-s.webp', '.webp');
+  document.documentElement.style.setProperty('--c', routes[0][1].color);
+  $('hd').style.backgroundImage = `url('${photo}')`;
+  $('kind').textContent = prov.type; $('name').textContent = prov.name; $('lead').textContent = prov.blurb;
+  $('cta').textContent = 'Consultar fecha';
+  $('t1').textContent = 'Salidas';
+  for (const [k, r] of routes) add($('offer'), `<div class="card"><b>${esc(r.name)}</b><small>${esc(r.time)} · dificultad ${esc(r.dif.toLowerCase())}</small><div class="p">desde ${esc(prov.prices[k])}</div><small>por persona · precio de ejemplo</small></div>`);
+  add($('facts'), `<dt>Base</dt><dd>El Chaltén, Santa Cruz</dd><dt>Idiomas</dt><dd>Español e inglés</dd><dt>Incluye</dt><dd>Guía habilitado, seguro y botiquín (ejemplo)</dd>`);
+  document.title = prov.name + ' · web de muestra';
+} else if (place) {
+  const c = G.cats[place.cat];
+  document.documentElement.style.setProperty('--c', c.color);
+  $('hd').classList.add('plain');
+  $('kind').textContent = c.name + ' · ' + place.kind; $('name').textContent = place.name; $('lead').textContent = place.desc;
+  $('cta').textContent = place.cat === 'dormir' ? 'Consultar disponibilidad' : 'Escribinos';
+  $('t1').textContent = place.cat === 'comer' ? 'La carta' : place.cat === 'dormir' ? 'Habitaciones' : 'Servicios';
+  add($('offer'), `<div class="card"><b>${esc(place.kind)}</b><small>${esc(place.price || 'Consultar')}</small></div><div class="card"><b>Horario</b><small>${esc(place.hours)}</small></div>`);
+  add($('facts'), `<dt>Dirección</dt><dd>${esc(place.addr)}, El Chaltén</dd><dt>Horario</dt><dd>${esc(place.hours)}</dd>` + (place.price ? `<dt>Precios</dt><dd>${esc(place.price)}</dd>` : ''));
+  document.title = place.name + ' · web de muestra';
+} else {
+  $('name').textContent = 'Web de muestra'; $('hd').classList.add('plain');
+}
+</script>
+</body>
+</html>

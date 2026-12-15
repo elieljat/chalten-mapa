@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es" class="loading">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaltén con guía — prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="preload" as="image" href="img/fitz-alba.webp">
+<style>
+:root{--ink:#0a141a;--ink2:#101e26;--paper:#f3efe8;--sun:#ff7a3d;--ember:#ffb08a;--ice:#c9e4ec;--mute:#93a5ad;--line:rgba(243,239,232,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+#map{position:fixed;inset:0;z-index:0}
+#shade{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 60% 45%,rgba(10,20,26,0) 45%,rgba(10,20,26,.55) 100%),
+             linear-gradient(90deg,rgba(10,20,26,.72) 0,rgba(10,20,26,.25) 34%,rgba(10,20,26,0) 55%)}
+body.hero #shade{background:radial-gradient(120% 90% at 50% 40%,rgba(10,20,26,0) 45%,rgba(10,20,26,.6) 100%),linear-gradient(180deg,rgba(10,20,26,0) 40%,rgba(10,20,26,.75) 100%)}
+#grain{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* hero photo that dissolves into the map */
+#photo{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;background:var(--ink)}
+#photo .sc{position:absolute;inset:0;transform-origin:50% 40%}
+#photo img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;animation:kb 18s cubic-bezier(.2,.6,.2,1) both}
+#photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,26,.35) 0,rgba(10,20,26,0) 30%,rgba(10,20,26,0) 45%,rgba(10,20,26,.82) 100%)}
+@keyframes kb{from{transform:scale(1.14)}to{transform:scale(1.02)}}
+
+main{position:relative;z-index:3;pointer-events:none}
+section{min-height:175vh;padding:0 clamp(18px,4.5vw,64px)}
+section.short{min-height:130vh}
+
+h1,h2,.big{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:.98;letter-spacing:-.015em;margin:0}
+h1{font-size:clamp(56px,10vw,148px);max-width:9.5ch}
+h1 em,h2 em,.big em{font-style:italic;color:var(--ember)}
+h2{font-size:clamp(36px,3.6vw,50px);margin-bottom:12px}
+p{margin:0 0 14px;color:#dcd7cf}
+.eyebrow{font:600 11px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ember);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+
+#hero{min-height:240vh}
+#hero .in{pointer-events:auto;position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:13vh;max-width:1320px;will-change:opacity,transform}
+#hero p.lead{font-size:clamp(17px,1.5vw,20px);max-width:44ch;color:#ebe6de;margin-top:22px}
+.cue{margin-top:26px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ice);display:flex;align-items:center;gap:12px}
+.cue i{display:block;width:1px;height:34px;background:linear-gradient(var(--ice),transparent);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:scaleY(.4);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}}
+#mapcap{position:fixed;z-index:3;left:50%;bottom:9vh;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s}
+#mapcap .big{font-size:clamp(30px,3.4vw,46px)}
+#mapcap small{display:block;margin-top:10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ice)}
+
+.card{pointer-events:auto;position:sticky;top:14vh;width:min(440px,100%);background:rgba(10,20,26,.9);
+  border:1px solid var(--line);border-radius:4px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+.ph{margin:0;aspect-ratio:16/10;overflow:hidden;position:relative;background:#1b2a31}
+.ph img{width:100%;height:118%;object-fit:cover;transform:translateY(calc(var(--p,0) * -15%));transition:transform .2s linear}
+.ph figcaption{position:absolute;left:12px;bottom:10px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 4px #000}
+.body{padding:24px 26px 24px}
+.meta{display:flex;flex-wrap:wrap;gap:0;margin:0 0 16px;font-size:13px;color:var(--ice)}
+.meta span+span::before{content:"·";margin:0 9px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:12px 20px;border-radius:2px;background:var(--sun);color:#1a0b03;font-weight:600;font-size:15px;text-decoration:none;transition:background .2s,transform .2s}
+.btn::after{content:"→";transition:transform .2s}
+.btn:hover{background:#ff8f5c}.btn:hover::after{transform:translateX(4px)}
+.btn:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--paper);border:1px solid rgba(243,239,232,.4)}
+.btn.ghost::after{content:none}
+.note{font-size:13px;color:var(--mute);margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+
+/* full-bleed photo interlude */
+.interlude{min-height:190vh;padding:0;position:relative}
+.interlude .fr{position:sticky;top:0;height:100vh;overflow:hidden;pointer-events:auto}
+.interlude img{width:100%;height:100%;object-fit:cover;transform:scale(calc(1.12 - var(--q,0)*.1))}
+.interlude .fr::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,26,.5),rgba(10,20,26,0) 30%,rgba(10,20,26,0) 55%,rgba(10,20,26,.8))}
+.interlude .cap{position:absolute;z-index:1;left:clamp(18px,4.5vw,64px);bottom:11vh;max-width:min(760px,90vw)}
+.interlude .big{font-size:clamp(44px,6.5vw,96px)}
+
+#brand{position:fixed;z-index:5;top:20px;left:clamp(18px,4.5vw,64px);font-family:"Instrument Serif",serif;font-size:26px;line-height:1;letter-spacing:-.01em}
+#brand small{display:block;font:500 10px Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+#top-cta{position:fixed;z-index:5;top:18px;right:clamp(18px,4.5vw,64px);font-size:13px;min-height:40px;padding:8px 16px}
+#rail{position:fixed;z-index:5;right:clamp(14px,2.2vw,34px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+#rail a{display:flex;align-items:center;gap:10px;color:var(--paper);text-decoration:none;font-size:11px;letter-spacing:.12em;opacity:.5;transition:opacity .3s}
+#rail a b{font-weight:600;font-variant-numeric:tabular-nums}
+#rail a span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .5s;text-transform:uppercase}
+#rail a i{width:16px;height:1px;background:currentColor;transition:width .4s}
+#rail a.on{opacity:1;color:var(--ember)}
+#rail a.on span{max-width:220px}
+#rail a.on i{width:34px}
+#rail a:hover{opacity:1}
+body.hero #rail,body.foot #rail{opacity:0;pointer-events:none}
+#rail{transition:opacity .5s}
+
+.peak{font:500 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.peak::before{content:"";display:block;width:1px;height:14px;margin:0 auto 4px;background:rgba(255,255,255,.8);order:2}
+.peak{display:flex;flex-direction:column-reverse;align-items:center}
+.peak.big{font:400 19px "Instrument Serif",serif;letter-spacing:0;text-transform:none}
+.peaks-off .peak{opacity:0}
+
+footer{position:relative;z-index:3;overflow:hidden;padding:18vh clamp(18px,4.5vw,64px) 40px;background:var(--ink)}
+footer .bg{position:absolute;inset:0;z-index:-1}
+footer .bg img{width:100%;height:100%;object-fit:cover;opacity:.35;filter:grayscale(1) contrast(1.1)}
+footer .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--ink) 0,rgba(10,20,26,.6) 40%,var(--ink) 100%)}
+footer .grid{max-width:1320px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:48px;align-items:end}
+footer h2{font-size:clamp(48px,6vw,92px);margin-bottom:22px}
+footer .cols p{font-size:15px}
+footer .cols strong{display:block;font:600 11px Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ember);margin-bottom:10px}
+footer small{display:block;color:var(--mute);font-size:12px;margin-top:12vh;max-width:1320px;padding-top:20px;border-top:1px solid var(--line)}
+#loading{position:fixed;z-index:5;inset:auto 0 22px 0;text-align:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ice);transition:opacity .6s;opacity:0}
+.maplibregl-ctrl-attrib{font-size:10px}
+
+
+/* loader */
+html.loading,html.loading body{overflow:hidden}
+#loader{position:fixed;inset:0;z-index:20;background:var(--ink);display:flex;flex-direction:column;justify-content:space-between;padding:22px clamp(18px,4.5vw,64px) 34px;transition:opacity .9s cubic-bezier(.6,0,.2,1),transform 1.1s cubic-bezier(.7,0,.2,1)}
+#loader.out{opacity:0;transform:translateY(-4vh);pointer-events:none}
+#loader .lb{font-family:"Instrument Serif",serif;font-size:26px;line-height:1}
+#loader .lb small{display:block;font:500 10px Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+#loader .bot{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+#loader .what{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ice);padding-bottom:18px;max-width:30ch}
+#loader .num{font-family:"Instrument Serif",serif;font-size:clamp(96px,17vw,240px);line-height:.8;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#loader .num i{font-style:italic;color:var(--ember);font-size:.45em;margin-left:.08em}
+#loader .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(243,239,232,.08)}
+#loader .bar b{display:block;height:100%;width:0;background:var(--sun);transition:width .25s linear}
+html.loading #photo img{animation-play-state:paused}
+@media(min-width:701px) and (max-width:1050px){
+  .card{width:min(360px,100%);top:10vh}
+  .ph{aspect-ratio:16/8}
+  .body{padding:18px 20px}
+  #rail a span{display:none}
+}
+@media(max-width:700px){
+  #shade{background:linear-gradient(180deg,rgba(10,20,26,.3) 0,rgba(10,20,26,0) 25%,rgba(10,20,26,0) 40%,rgba(10,20,26,.8) 100%)}
+  h1{font-size:clamp(54px,16vw,84px)}
+  .card{top:46vh;margin-top:46vh;max-height:52vh;overflow:auto;border-radius:4px}
+  .ph{aspect-ratio:16/7}
+  .body{padding:16px 18px 18px}
+  .card h2{font-size:32px;margin-bottom:6px}
+  .card p{font-size:15px;margin-bottom:12px}
+  .eyebrow{margin-bottom:10px}
+  .meta{margin-bottom:10px}
+  section{min-height:190vh}
+  #rail{display:none}
+  #top-cta{display:none}
+  #mapcap{bottom:14vh;width:90vw}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="hero">
+<div id="loader" role="status" aria-live="polite">
+  <div class="lb">Chaltén con guía<small>Nombre provisorio · prototipo</small></div>
+  <div class="bot"><div class="what" id="ldwhat">Cargando el relieve del macizo</div><div class="num"><span id="ldnum">0</span><i>%</i></div></div>
+  <div class="bar"><b id="ldbar"></b></div>
+</div>
+<div id="map" aria-label="Mapa 3D del macizo del Fitz Roy y El Chaltén"></div>
+<div id="shade"></div>
+<div id="photo" aria-hidden="true"><div class="sc"><img src="img/fitz-alba.webp" alt=""></div></div>
+<div id="grain"></div>
+<div id="brand">Chaltén con guía<small>Nombre provisorio · prototipo</small></div>
+<a id="top-cta" class="btn ghost" href="#reservar">Reservar</a>
+<nav id="rail" aria-label="Salidas"></nav>
+<div id="mapcap"><div class="big">El macizo, <em>salida por salida.</em></div><small>Seguí bajando</small></div>
+
+<main>
+  <section id="hero" data-cam="hero">
+    <div class="in">
+      <div class="eyebrow">El Chaltén · Patagonia</div>
+      <h1>Lo que no se hace <em>solo.</em></h1>
+      <p class="lead">Hielo, travesías, amaneceres y escalada, con nuestro grupo de guías y un guía UIAGM/IFMGA a la cabeza.</p>
+      <div class="cue"><i></i>Bajá para recorrer el mapa</div>
+    </div>
+  </section>
+
+  <section data-cam="tres" data-route="tres" data-label="Laguna de los Tres">
+    <div class="card">
+      <figure class="ph"><img src="img/amanecer-tres-s.webp" alt="Amanecer sobre el Fitz Roy con dos personas entre las rocas" loading="lazy"></figure>
+      <div class="body">
+        <div class="eyebrow">01 · Trekking</div>
+        <h2>Amanecer en Laguna de los Tres</h2>
+        <div class="meta"><span>1 día</span><span>Salida de noche</span><span>Guía de trekking</span></div>
+        <p>Salimos del pueblo con frontal para llegar a la laguna justo cuando el sol enciende el Fitz Roy.</p>
+        <a class="btn" href="#reservar">Consultar fecha</a>
+      </div>
+    </div>
+  </section>
+
+  <section data-cam="torre" data-route="torre" data-label="Glaciar y hielo">
+    <div class="card">
+      <figure class="ph"><img src="img/glaciar-s.webp" alt="Grupo frente a un glaciar con el Fitz Roy de fondo" loading="lazy"></figure>
+      <div class="body">
+        <div class="eyebrow">02 · Hielo</div>
+        <h2>Glaciar y hielo</h2>
+        <div class="meta"><span>1 día</span><span>Guía de montaña</span></div>
+        <p>Primer contacto con el hielo: caminamos sobre el glaciar con crampones y técnica básica.</p>
+        <a class="btn" href="#reservar">Consultar fecha</a>
+        <div class="note">Recorrido de ejemplo hacia el Glaciar Torre; falta confirmar dónde se hace la salida.</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-cam="huemul" data-route="huemul" data-label="Huemul">
+    <div class="card">
+      <figure class="ph"><img src="img/huemul-s.webp" alt="Caminante junto a una laguna con montañas nevadas" loading="lazy"></figure>
+      <div class="body">
+        <div class="eyebrow">03 · Travesía</div>
+        <h2>Huemul</h2>
+        <div class="meta"><span>1 a 4 días</span><span>Guía de trekking o de montaña</span></div>
+        <p>Para el que busca algo menos transitado: Laguna Toro, el cruce del río Túnel, el Paso del Viento con el hielo continental a la vista, el Paso Huemul y la bajada al lago Viedma.</p>
+        <a class="btn" href="#reservar">Consultar fecha</a>
+      </div>
+    </div>
+  </section>
+
+  <section data-cam="cuadrado" data-route="cuadrado" data-label="Paso del Cuadrado">
+    <div class="card">
+      <figure class="ph"><img src="img/fitz-alba-s.webp" alt="El Fitz Roy al amanecer" loading="lazy"></figure>
+      <div class="body">
+        <div class="eyebrow">04 · Travesía</div>
+        <h2>Paso del Cuadrado</h2>
+        <div class="meta"><span>Desde el río Eléctrico</span></div>
+        <p>Por el valle del río Eléctrico y Piedra del Fraile hasta el Paso del Cuadrado, con la cara norte del Fitz Roy enfrente.</p>
+        <a class="btn" href="#reservar">Consultar fecha</a>
+        <div class="note">Duración, nivel y foto a confirmar con el grupo.</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-cam="hielo" data-route="hielo" data-label="Vuelta al Hielo">
+    <div class="card">
+      <figure class="ph"><img src="img/hielo-s.webp" alt="Cordada encordada caminando sobre el campo de hielo" loading="lazy"></figure>
+      <div class="body">
+        <div class="eyebrow">05 · Expedición</div>
+        <h2>Vuelta al Hielo</h2>
+        <div class="meta"><span>Varios días</span><span>Guía de montaña o UIAGM/IFMGA</span></div>
+        <p>Lo más salvaje de la zona: desde el río Eléctrico por Piedra del Fraile al Paso Marconi, cruce del Campo de Hielo Patagónico Sur y regreso por el Paso del Viento.</p>
+        <a class="btn" href="#reservar">Consultar fecha</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="interlude" aria-label="Foto">
+    <div class="fr">
+      <img src="img/cumbre.webp" alt="Escaladora en la cumbre de una aguja, con lagos y glaciares abajo" loading="lazy">
+      <div class="cap"><div class="eyebrow">Escalada</div><div class="big">Roca, hielo <em>y viento.</em></div></div>
+    </div>
+  </section>
+
+  <section data-cam="agujas" data-label="Escalada y alpinismo">
+    <div class="card">
+      <figure class="ph"><img src="img/alpinismo-s.webp" alt="Alpinista encordado sobre la nieve frente a las agujas" loading="lazy"></figure>
+      <div class="body">
+        <div class="eyebrow">06 · Alpinismo</div>
+        <h2>Escalada y alpinismo</h2>
+        <div class="meta"><span>1 a 5 días</span><span>Guía UIAGM/IFMGA</span></div>
+        <p>Para el escalador o montañista con un objetivo concreto: roca, hielo y las agujas del macizo, de la Guillaumet en adelante.</p>
+        <a class="btn" href="#reservar">Contanos tu objetivo</a>
+      </div>
+    </div>
+  </section>
+
+  <section data-cam="todo" data-route="all" data-label="Porteos y privadas">
+    <div class="card">
+      <figure class="ph"><img src="img/glaciar-agujas-s.webp" alt="Dos personas caminando por un glaciar al pie de paredes de granito" loading="lazy"></figure>
+      <div class="body">
+        <div class="eyebrow">07 · A medida</div>
+        <h2>Porteos y salidas privadas</h2>
+        <p>¿Vas por tu cuenta? Llevamos tu carga en cualquier travesía, por día o completa. Y armamos salidas privadas para familias, parejas y grupos.</p>
+        <a class="btn" href="#reservar">Pedir un porteo</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="short" data-cam="cerroTorre" data-label="Camino al Torre">
+    <div class="card">
+      <figure class="ph"><img src="img/torre-s.webp" alt="Escalador sobre una aguja frente al grupo del Cerro Torre" loading="lazy"></figure>
+      <div class="body">
+        <div class="eyebrow">08 · Próximamente</div>
+        <h2>Camino al <em>Torre</em></h2>
+        <p>Un programa de varias temporadas: trekking técnico, roca y hielo, la Guillaumet, agujas más exigentes y, cuando el cliente y la montaña estén listos, el Cerro Torre.</p>
+        <div class="note">Cupo chico, con selección por currículum.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="reservar">
+  <div class="bg"><img src="img/boulder.webp" alt="" loading="lazy"></div>
+  <div class="grid">
+    <div>
+      <div class="eyebrow">Reservas</div>
+      <h2>Reservá directo <em>con los guías.</em></h2>
+      <p><a class="btn" href="#reservar">Escribir por WhatsApp</a> <a class="btn ghost" href="#hero">Volver al mapa</a></p>
+    </div>
+    <div class="cols">
+      <strong>Antes de reservar</strong>
+      <p>En montaña manda el clima y no prometemos cumbres. Todos los guías tienen habilitación de Parques Nacionales y cada salida incluye seguro de accidentes personales. La política por mal tiempo va acá.</p>
+      <p>Pagás online con Mercado Pago, tarjeta o PayPal.</p>
+    </div>
+  </div>
+  <small>Prototipo: textos de muestra, precios y contacto a definir. Fotos: crédito a confirmar. Imágenes satelitales © Esri, Maxar, Earthstar Geographics · Relieve: Mapterhorn, a partir de Copernicus GLO-30 (© DLR, Airbus, ESA) · Senderos y cumbres © colaboradores de OpenStreetMap (ODbL).</small>
+</footer>
+
+<script crossorigin="anonymous" src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script>
+{
+const ROUTES = __ROUTES__;
+const Q = location.search, QP = new URLSearchParams(Q);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width:700px)').matches;
+
+const cams = {
+  hero:       {center:[-73.005,-49.292], zoom:11.9, pitch:74, bearing:-62},
+  tres:       {center:[-72.945,-49.298], zoom:12.7, pitch:66, bearing:-58},
+  torre:      {center:[-72.955,-49.330], zoom:12.7, pitch:66, bearing:-84},
+  huemul:     {center:[-72.995,-49.415], zoom:10.95, pitch:56, bearing:-85},
+  cuadrado:   {center:[-73.000,-49.232], zoom:12.35, pitch:66, bearing:-130},
+  hielo:      {center:[-73.030,-49.300], zoom:10.45, pitch:50, bearing:-25},
+  agujas:     {center:[-73.030,-49.270], zoom:12.5, pitch:66, bearing:-70},
+  todo:       {center:[-73.000,-49.330], zoom:10.55, pitch:45, bearing:-35},
+  cerroTorre: {center:[-73.075,-49.300], zoom:12.0, pitch:64, bearing:-88}
+};
+if (mobile) for (const k in cams) cams[k] = {...cams[k], zoom: cams[k].zoom - 0.8};
+
+const peaks = [
+  ['Fitz Roy',-73.0432,-49.2712,1],['Cerro Torre',-73.0992,-49.2919,1],
+  ['Poincenot',-73.0398,-49.2805],['Guillaumet',-73.0330,-49.2609],['Mermoz',-73.0371,-49.2636],
+  ['Torre Egger',-73.0991,-49.2909],['Laguna de los Tres',-72.9893,-49.2784],['Laguna Torre',-72.9940,-49.3265],
+  ['El Chaltén',-72.8875,-49.3310,1],['Paso del Viento',-73.1136,-49.3962],['Paso Marconi',-73.1335,-49.1760],
+  ['Piedra del Fraile',-73.0136,-49.2274],['Laguna Toro',-73.0516,-49.3861]
+];
+
+// --- terrain: Mapterhorn (Copernicus GLO-30). Free DEMs cut the granite needles 300-860 m short,
+// so the massif comes from pre-computed tiles with the needles and crests rebuilt (tools/prebuild_dem.py, sculpt.json).
+const SCULPT = !Q.includes('nosculpt');
+const DEM_LOCAL = new Set(__DEMINDEX__);
+maplibregl.addProtocol('dem', async (params, ac) => {
+  const key = params.url.slice(6);
+  const url = SCULPT && DEM_LOCAL.has(key) ? `dem/${key}.webp` : `https://tiles.mapterhorn.com/${key}.webp`;
+  const res = await fetch(url, {signal: ac.signal});
+  if (!res.ok) throw new Error('dem ' + res.status);
+  return {data: await res.arrayBuffer()};
+});
+// granite on the needles' walls, painted from the group's photo (tools/prebuild_granite.py)
+const GRANITE = new Set(__GRANITEINDEX__);
+let EMPTY;
+maplibregl.addProtocol('granite', async (params, ac) => {
+  const key = params.url.slice(10);
+  if (!GRANITE.has(key)) {
+    EMPTY ??= await (await new OffscreenCanvas(1, 1).convertToBlob({type:'image/png'})).arrayBuffer();
+    return {data: EMPTY.slice(0)};
+  }
+  const res = await fetch(`granite/${key}.webp`, {signal: ac.signal});
+  return {data: await res.arrayBuffer()};
+});
+
+const map = new maplibregl.Map({
+  container:'map', ...cams.hero, maxTileCacheSize:600, fadeDuration:250, pixelRatio: +QP.get('pr') || Math.min(devicePixelRatio, 1.5), maxPitch:85, interactive:false, attributionControl:{compact:true},
+  style:{
+    version:8,
+    sources:{
+      sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize: +QP.get('ts') || 256,maxzoom:17,
+           attribution:'© Esri, Maxar, Earthstar Geographics'},
+      dem:{type:'raster-dem',tiles:['dem://{z}/{x}/{y}'],tileSize:512,maxzoom:12,encoding:'terrarium',
+           attribution:'Relieve © Mapterhorn (Copernicus GLO-30)'},
+      granite:{type:'raster',tiles:['granite://{z}/{x}/{y}'],tileSize:512,minzoom:11,maxzoom:14,bounds:[-73.125,-49.305,-73.015,-49.25],attribution:'Granito: foto del grupo'},
+      routes:{type:'geojson',data:ROUTES,attribution:'© OpenStreetMap'},
+      prog:{type:'geojson',data:{type:'FeatureCollection',features:[]}}
+    },
+    layers:[
+      {id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.04,'raster-contrast':0.12,'raster-brightness-min':0.02,'raster-brightness-max':0.93,'raster-fade-duration':400,'raster-resampling':'linear'}},
+      {id:'granite',type:'raster',source:'granite',layout:{visibility: Q.includes('nogranite') ? 'none' : 'visible'},paint:{'raster-fade-duration':300,'raster-contrast':0.05}},
+      {id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':0.22,'hillshade-shadow-color':'#16222e','hillshade-highlight-color':'#fff0da','hillshade-accent-color':'rgba(0,0,0,0)','hillshade-illumination-direction':315,'hillshade-illumination-anchor':'map'}},
+      {id:'base',type:'line',source:'routes',layout:{'line-join':'round','line-cap':'round'},
+       paint:{'line-color':'#ffffff','line-width':1.5,'line-opacity':0,'line-dasharray':[2,2]}},
+      {id:'glow',type:'line',source:'prog',layout:{'line-join':'round','line-cap':'round'},
+       paint:{'line-color':'#ff7a3d','line-width':14,'line-blur':10,'line-opacity':0.45}},
+      {id:'draw',type:'line',source:'prog',layout:{'line-join':'round','line-cap':'round'},
+       paint:{'line-color':'#ffb08a','line-width':3.2}}
+    ],
+    sky:{'sky-color':'#6d93b3','horizon-color':'#ead9c6','fog-color':'#b9c6cf','sky-horizon-blend':0.55,'horizon-fog-blend':0.5,'fog-ground-blend':0.35,'atmosphere-blend':0.9}
+  }
+});
+
+if (Q.includes('debug')) window.__m = map;
+map.on('load', () => {
+  map.setPadding(mobile ? {bottom: innerHeight*0.5} : {left: innerWidth > 1050 ? Math.min(480, innerWidth*0.36) : 380});
+  if (!Q.includes('noterrain')) map.setTerrain({source:'dem', exaggeration:1.15}); if (QP.get('pitch')) for (const k in cams) cams[k].pitch = Math.min(cams[k].pitch, +QP.get('pitch'));
+  if (!Q.includes('nomark')) for (const [name,lon,lat,big] of peaks) {
+    const el = document.createElement('div');
+    el.className = 'peak' + (big ? ' big' : '');
+    el.textContent = name;
+    const mk = new maplibregl.Marker({element:el, anchor:'bottom'}).setLngLat([lon,lat]);
+    // With 3D terrain every marker reads the GPU depth buffer each frame to know if a mountain hides it.
+    // That sync read stalls the whole page on modest GPUs, and the labels sit on summits anyway: skip it.
+    if (!Q.includes('occlude')) mk._updateOpacity = () => {};
+    mk.addTo(map);
+  }
+});
+const loading = {style:{}};
+let mapShown = false, loaded = false;
+const hideLoad = () => { loaded = true; loading.style.opacity = 0; };
+map.once('idle', hideLoad);
+map.once('load', () => setTimeout(hideLoad, 2500));
+
+
+// --- loader: counts the hero photo, the fonts and every map tile of the first view
+{
+  const num = document.getElementById('ldnum'), bar = document.getElementById('ldbar'), what = document.getElementById('ldwhat'), box = document.getElementById('loader');
+  let req = 0, got = 0, photoOk = 0, fontsOk = 0, shown = 0, finished = false, mapIdle = false;
+  const img = document.querySelector('#photo img');
+  if (img.complete) photoOk = 1; else { img.addEventListener('load', () => photoOk = 1); img.addEventListener('error', () => photoOk = 1); }
+  document.fonts.ready.then(() => fontsOk = 1);
+  map.on('dataloading', e => { if (e.tile) req++; });
+  map.on('data', e => { if (e.tile) got++; });
+  map.on('error', e => { if (e.tile) got++; });
+  map.once('idle', () => mapIdle = true);
+  const t0 = performance.now();
+  const finish = () => {
+    if (finished) return; finished = true;
+    num.textContent = 100; bar.style.width = '100%';
+    setTimeout(() => { box.classList.add('out'); document.documentElement.classList.remove('loading'); }, 350);
+    setTimeout(() => box.remove(), 1600);
+  };
+  const tick = () => {
+    if (finished) return;
+    const mapP = mapIdle ? 1 : req ? Math.min(got / req, 0.99) : 0;
+    const target = Math.round(100 * (0.12*photoOk + 0.04*fontsOk + 0.84*mapP));
+    shown = Math.min(target, shown + Math.max(1, Math.ceil((target - shown) * 0.18)));
+    num.textContent = shown; bar.style.width = shown + '%';
+    what.textContent = shown < 20 ? 'Cargando la foto y la tipografía' : shown < 70 ? 'Cargando el relieve del macizo' : 'Levantando las agujas';
+    const done = photoOk && (mapIdle || (req > 8 && got >= req && performance.now() - t0 > 1200));
+    if ((done && shown >= target) || performance.now() - t0 > 15000) finish(); else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// --- chapters ---
+const secs = [...document.querySelectorAll('main section[data-cam]')];
+const rail = document.getElementById('rail');
+rail.innerHTML = secs.map((s,i) => i ? `<a href="#" data-i="${i}"><span>${s.dataset.label}</span><b>0${i}</b><i></i></a>` : '').join('');
+rail.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); secs[+a.dataset.i].scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); });
+const photo = document.getElementById('photo'), psc = photo.querySelector('.sc');
+const heroIn = document.querySelector('#hero .in'), mapcap = document.getElementById('mapcap');
+const inters = [...document.querySelectorAll('.interlude')];
+
+let active = -1, routeNow = null, prog = -1, ready = false, photoOp = 1, lastSet = 0, pendingRoute = null;
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+
+// camera tween with jumpTo (flyTo/easeTo trip a MapLibre terrain bug)
+let tween = null;
+function fly(to) {
+  const c = map.getCenter();
+  let b0 = map.getBearing(), b1 = to.bearing;
+  while (b1 - b0 > 180) b1 -= 360; while (b1 - b0 < -180) b1 += 360;
+  const from = {lng:c.lng, lat:c.lat, zoom:map.getZoom(), pitch:map.getPitch(), bearing:b0};
+  const dz = Math.abs(to.zoom - from.zoom), dist = Math.hypot(to.center[0]-from.lng, to.center[1]-from.lat);
+  const dur = reduce ? 0 : 2000 + Math.min(1800, dz*500 + dist*9000);
+  const hop = Math.min(1.2, dist*25);
+  tween = {from, to:{lng:to.center[0], lat:to.center[1], zoom:to.zoom, pitch:to.pitch, bearing:b1}, t0:performance.now(), dur, hop};
+}
+// adaptive quality: if camera flights run below ~25 fps, render the map at a lower resolution (up to 2 steps)
+let aqFrames = [], aqLast = 0, aqLevel = 0;
+const AQ = [null, 0.85, 0.7];
+function adapt(now) {
+  if (aqLast) aqFrames.push(now - aqLast);
+  aqLast = now;
+  if (aqFrames.length < 40) return;
+  const med = aqFrames.sort((a,b) => a-b)[20];
+  aqFrames = [];
+  if (med > 40 && aqLevel < AQ.length-1 && !QP.get('pr')) {
+    aqLevel++;
+    map.setPixelRatio(Math.min(devicePixelRatio, 1.5) * AQ[aqLevel]);
+  }
+}
+function step(now) {
+  if (!tween) aqLast = 0;
+  if (!tween && pendingRoute && now - lastSet >= 120) setRoute(...pendingRoute);
+  if (tween) {
+    adapt(now);
+    const {from:a, to:b, t0, dur, hop} = tween;
+    const t = dur ? clamp((now - t0) / dur, 0, 1) : 1;
+    const e = t < .5 ? 4*t*t*t : 1 - (-2*t + 2)**3 / 2;
+    const L = (x, y) => x + (y - x) * e;
+    try {
+      map.jumpTo({center:[L(a.lng,b.lng), L(a.lat,b.lat)], zoom: L(a.zoom,b.zoom) - hop*Math.sin(Math.PI*t), pitch:L(a.pitch,b.pitch), bearing:L(a.bearing,b.bearing)});
+    } catch (err) {}
+    if (t >= 1) tween = null;
+  }
+  requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+
+function setRoute(id, p) {
+  if (!ready) return;
+  const all = id === 'all';
+  const filt = id ? (all ? null : ['==',['get','id'],id]) : ['==',['get','id'],'none'];
+  if (id !== routeNow) {
+    map.setFilter('base', filt);
+    map.setPaintProperty('base','line-opacity', id ? 0.5 : 0);
+    routeNow = id;
+  }
+  // With 3D terrain every geometry update re-renders all draped terrain tiles, so the line grows
+  // in steps: never during a camera flight, at most ~8 times a second, and only when it changed visibly.
+  if (Math.abs(p - prog) < 0.012 && !(p === 1 && prog < 1) && !(p === 0 && prog > 0)) return;
+  const now = performance.now();
+  if (tween || now - lastSet < 120) { pendingRoute = [id, p]; return; }
+  lastSet = now; pendingRoute = null;
+  prog = p;
+  const feats = ROUTES.features.filter(f => all || f.properties.id === id).map(f => {
+    const c = f.geometry.coordinates, n = Math.max(2, Math.round(c.length * p));
+    return {type:'Feature', properties:{}, geometry:{type:'LineString', coordinates: p > 0 ? c.slice(0, n) : []}};
+  }).filter(f => f.geometry.coordinates.length > 1);
+  map.getSource('prog').setData({type:'FeatureCollection', features: id ? feats : []});
+}
+
+function onScroll() {
+  const vh = innerHeight, y = scrollY;
+  // hero photo → map dissolve
+  const o = 1 - clamp((y - vh*0.45) / (vh*0.75), 0, 1);
+  photo.style.opacity = o; photoOp = o;
+  photo.style.visibility = o <= 0 ? 'hidden' : 'visible';
+  psc.style.transform = `scale(${1 + Math.min(y/vh, 1.5)*0.08})`;
+  heroIn.style.opacity = clamp(1 - y/(vh*0.7), 0, 1);
+  heroIn.style.transform = `translateY(${-Math.min(y, vh)*0.12}px)`;
+  mapcap.style.opacity = (o < 0.35 && y < vh*2) ? clamp((0.35 - o)/0.35, 0, 1) * clamp((vh*2 - y)/(vh*0.4), 0, 1) : 0;
+  if (!loaded && o < 0.6) loading.style.opacity = 1;
+
+  document.body.classList.toggle('foot', document.getElementById('reservar').getBoundingClientRect().top < vh*0.7);
+  let idx = 0;
+  secs.forEach((s,i) => { const r = s.getBoundingClientRect(); if (r.top <= vh*0.5) idx = i; });
+  if (idx !== active) {
+    active = idx;
+    const s = secs[idx];
+    document.body.classList.toggle('hero', idx === 0);
+    [...rail.children].forEach(a => a.classList.toggle('on', +a.dataset.i === idx));
+    map.getContainer().classList.toggle('peaks-off', s.dataset.cam === 'todo');
+    fly(cams[s.dataset.cam]);
+    prog = -1;
+  }
+  const s = secs[active], r = s.getBoundingClientRect();
+  const id = s.dataset.route || null;
+  const p = id === 'all' ? 1 : clamp((vh*0.55 - r.top) / (r.height*0.7), 0, 1);
+  const card = s.querySelector('.card');
+  if (card) card.style.setProperty('--p', clamp((vh - r.top) / (r.height + vh), 0, 1).toFixed(3));
+  setRoute(id, p);
+  for (const it of inters) {
+    const ri = it.getBoundingClientRect();
+    if (ri.bottom > 0 && ri.top < vh) it.style.setProperty('--q', clamp(-ri.top / (ri.height - vh), 0, 1).toFixed(3));
+  }
+}
+addEventListener('scroll', () => requestAnimationFrame(onScroll), {passive:true});
+addEventListener('resize', onScroll);
+map.on('load', () => { ready = true; prog = -1; routeNow = undefined; onScroll(); });
+
+// slow orbit while on the hero
+if (!reduce) {
+  let last = performance.now();
+  const spin = t => {
+    const dt = t - last; last = t;
+    if (active === 0 && !tween && photoOp < 0.98) map.setBearing(map.getBearing() + dt * 0.0014);
+    requestAnimationFrame(spin);
+  };
+  requestAnimationFrame(spin);
+}
+onScroll();
+}
+</script>
+</body>
+</html>
