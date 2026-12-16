@@ -54,6 +54,22 @@ def prof(H, W, k, t):
     return np.where(t <= 1, inside, H - W * (1 + k * (t - 1)))
 
 
+def tower(f, tw, u, v):
+    """Granite tower: faceted base (superellipse p<2 gives sharp aretes), fluted walls
+    (buttresses and couloirs), a small summit cone and near-vertical walls below it."""
+    p = tw.get('p', 1.6)
+    au, av = np.abs(u / f['asp']) + 1e-6, np.abs(v) + 1e-6
+    r = (au ** p + av ** p) ** (1 / p)
+    th = np.arctan2(v, u / f['asp'])
+    fl = 1 + tw.get('flute', 0.12) * (0.55 * np.sin(5 * th + 0.7) + 0.3 * np.sin(9 * th + 2.1) + 0.15 * np.sin(14 * th + 4.0))
+    t = r / (f['R'] * fl)
+    a, kk, e, W = tw.get('a', 0.25), tw.get('k', 6.0), tw.get('e', 0.85), f['W']
+    tc = np.minimum(t, 1)
+    inside = f['H'] - W * (a * tc ** e + (1 - a) * tc ** kk)   # e<1: pointed summit
+    edge = W * (a * e + (1 - a) * kk)          # slope at the foot of the wall, carried on outward
+    return np.where(t <= 1, inside, f['H'] - W - edge * (t - 1))
+
+
 def sculpture(mx, my, feats):
     best = np.full(mx.shape, -1e9)
     for f in feats:
@@ -62,7 +78,11 @@ def sculpture(mx, my, feats):
             dx, dy = mx - f['x'], my - f['y']
             u = dx * math.sin(a) + dy * math.cos(a)
             v = dx * math.cos(a) - dy * math.sin(a)
-            h = prof(f['H'], f['W'], f['k'], np.sqrt((u / f['asp']) ** 2 + v ** 2) / f['R'])
+            tw = f.get('tower')
+            if tw:
+                h = tower(f, tw, u, v)
+            else:
+                h = prof(f['H'], f['W'], f['k'], np.sqrt((u / f['asp']) ** 2 + v ** 2) / f['R'])
         else:
             s = np.clip(((mx - f['ax']) * f['dx'] + (my - f['ay']) * f['dy']) / f['L2'], 0, 1)
             ex, ey = mx - (f['ax'] + s * f['dx']), my - (f['ay'] + s * f['dy'])
@@ -93,9 +113,10 @@ def build_feats():
     d = json.loads((ROOT / 'sculpt.json').read_text())
     xy = lambda lon, lat: ((lon + 73.05) * KX, (lat - LAT0) * M)
     feats = []
-    for lon, lat, H, W, R, k, asp, az in d['needles']:
+    for n in d['needles']:
+        lon, lat, H, W, R, k, asp, az = n[:8]
         x, y = xy(lon, lat)
-        feats.append(dict(type=0, x=x, y=y, H=H, W=W, R=R, k=k, asp=asp, az=az))
+        feats.append(dict(type=0, x=x, y=y, H=H, W=W, R=R, k=k, asp=asp, az=az, tower=n[8] if len(n) > 8 else None))
     for c in d['crests']:
         for p, q in zip(c['pts'], c['pts'][1:]):
             ax, ay = xy(p[0], p[1]); bx, by = xy(q[0], q[1])

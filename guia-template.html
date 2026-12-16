@@ -234,6 +234,8 @@ const map = new maplibregl.Map({
         'hillshade-exaggeration':0.35,'hillshade-illumination-anchor':'map'}},
       ...(contourUrl ? [
         {id:'contour',type:'line',source:'contours','source-layer':'contours',minzoom:12,
+         // contours come from the raw DEM: hide them on the high rock and on the sculpted needles, where they would stripe the walls
+         filter:['all',['<',['get','ele'],1700],['!',['within',{type:'Polygon',coordinates:[[[-73.13,-49.31],[-73.0,-49.31],[-73.0,-49.245],[-73.13,-49.245],[-73.13,-49.31]]]}]]],
          paint:{'line-color':'#f3efe8','line-opacity':['interpolate',['linear'],['zoom'],12,['match',['get','level'],1,0.3,0.1],15,['match',['get','level'],1,0.4,0.18]],
                 'line-width':['match',['get','level'],1,1,0.6]}}] : []),
       {id:'r-case',type:'line',source:'routes',layout:{'line-join':'round','line-cap':'round'},
@@ -328,6 +330,7 @@ function updateCluster() {
 updateCluster();
 const TOWN_Z = 13.6;
 const setFar = () => document.body.classList.toggle('far', map.getZoom() < TOWN_Z);
+window._map = map;   // debug handle for camera checks
 map.on('zoom', setFar);
 function goTown() {
   const ps = G.places.filter(p => state[p.cat] && p.id !== 'nafta');
