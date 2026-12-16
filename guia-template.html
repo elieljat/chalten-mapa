@@ -355,7 +355,7 @@ const spins = {};
 for (const sm of G.summits) {
   const el = document.createElement('button');
   el.className = 'summit'; el.dataset.layer = 'ascensiones';
-  el.innerHTML = `<i><svg viewBox="0 0 24 24"><path d="M3 20 10 6l3 5 2-3 6 12z"/></svg></i><span>${esc(sm.name)}</span>`;
+  el.innerHTML = `<i><svg viewBox="0 0 24 24"><path d="M3 20 10 6l3 5 2-3 6 12z"/></svg></i>${['fitz','torre'].includes(sm.id) ? `<span>${esc(sm.name)}</span>` : ''}`;   // only the two big names, the rest stay as icons
   el.setAttribute('aria-label', `Ascensión al ${sm.name}`);
   el.onclick = e => { e.stopPropagation(); openSummit(sm); };
   spins[sm.id] = el;
