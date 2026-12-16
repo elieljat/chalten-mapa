@@ -78,11 +78,12 @@ def main():
     photo = Image.open(ROOT / 'img' / 'glaciar-agujas.webp').convert('RGB')
     warm = np.asarray(photo.crop((1310, 60, 1580, 690))).astype(np.float64)     # warm golden granite wall
     rime = np.asarray(photo.crop((560, 300, 860, 640))).astype(np.float64)      # rime-plastered granite
+    grey = np.asarray(Image.open(ROOT / 'img' / 'torre.webp').convert('RGB').crop((60, 350, 200, 800))).astype(np.float64)  # cool grey granite of the Torre group
     # keep the photos' texture but pull their colour slightly toward the satellite's cooler tone
-    for t in (warm, rime):
+    for t in (warm, rime, grey):
         g = t.mean(axis=2, keepdims=True)
         t[:] = g + (t - g) * 0.85
-    warm, rime = make_tileable(warm), make_tileable(rime)
+    warm, rime, grey = make_tileable(warm), make_tileable(rime), make_tileable(grey)
     dem, dx0, dy0, dz = load_dem_mosaic()
     gy, gx = np.gradient(dem)
     rng = np.random.default_rng(3)
@@ -117,15 +118,23 @@ def main():
                 # large-scale mix: rime on higher / south-facing faces, golden rock elsewhere, with patchy variation
                 lv = bilinear(low, (xm / 600) % 63, (ym / 600) % 63)
                 rimew = np.clip(smoothstep(2300, 3000, h) * 0.6 + (sy < 0) * 0.15 + (lv - 0.5) * 0.8, 0, 1)[..., None]
+                cg = (sample_tex(grey, ym / TEX_M * 1.2, vv * 1.2) * (wa / s)[..., None] + sample_tex(grey, xm / TEX_M * 1.2, vv * 1.2) * (wb / s)[..., None])
                 col = cw * (1 - rimew) + cr * rimew
+                # Torre group (west): cooler grey granite, as in the photos
+                greyw = (smoothstep(-73.075, -73.09, lon) * 0.65 + (sy > 0) * 0.15)[..., None]
+                col = col * (1 - greyw) + cg * greyw
+                # snow plastered on ledges: horizontal flecks, more on the less steep parts of the wall
+                fl = bilinear(low, (xm / 9) % 63, (ym / 9 + h * EXAG / 3) % 63)
+                snow = np.clip((fl - 0.55) * 3.2, 0, 1) * (1 - smoothstep(62, 80, slope)) * 0.85
+                col = col * (1 - snow[..., None]) + np.array([238, 242, 246]) * snow[..., None]
                 col *= (0.85 + 0.3 * bilinear(low, (xm / 230) % 63, (ym / 230) % 63))[..., None]
                 # bake sun from the NW (same as the map's hillshade) into the rock
                 nx, ny, nz = -sx, sy, np.ones_like(sx)          # gy grows southward → north-slope is -gy
                 nl = np.sqrt(nx * nx + ny * ny + 1)
                 az, el = math.radians(315), math.radians(38)
                 lam = (nx * math.sin(az) * math.cos(el) + ny * math.cos(az) * math.cos(el) + nz * math.sin(el)) / nl
-                col *= (0.62 + 0.6 * np.clip(lam, 0, 1))[..., None]
-                alpha = smoothstep(46, 62, slope) * 0.95
+                col *= (0.78 + 0.42 * np.clip(lam, 0, 1))[..., None]
+                alpha = smoothstep(36, 54, slope) * 0.97
                 if alpha.max() < 0.02:
                     continue
                 rgba = np.dstack([np.clip(col, 0, 255), alpha * 255]).astype(np.uint8)
