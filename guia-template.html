@@ -23,46 +23,46 @@ button{font:inherit;color:inherit}
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
 
 /* top bar */
-#top{position:fixed;z-index:4;left:0;right:0;top:0;padding:calc(12px + var(--safe-t)) 14px 10px;pointer-events:none;
+#top{position:fixed;z-index:4;left:0;right:0;top:0;padding:calc(9px + var(--safe-t)) 12px 8px;pointer-events:none;
   background:linear-gradient(180deg,rgba(10,20,26,.85) 0,rgba(10,20,26,.55) 60%,rgba(10,20,26,0) 100%)}
 #brand{display:flex;align-items:baseline;gap:10px;pointer-events:auto}
-#brand b{font:400 26px/1 'Instrument Serif',serif;letter-spacing:.01em}
-#brand span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+#brand b{font:400 21px/1 'Instrument Serif',serif;letter-spacing:.01em}
+#brand span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:99px;
   background:rgba(255,200,87,.14);color:#ffd98a;border:1px solid rgba(255,200,87,.35);vertical-align:2px;white-space:nowrap}
-#chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding-bottom:2px}
+#chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding-bottom:2px}
 #chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px 8px 11px;border-radius:99px;cursor:pointer;
-  background:rgba(10,20,26,.82);border:1px solid var(--line);font-size:14px;font-weight:500;transition:background .2s,border-color .2s,opacity .2s}
-.chip i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
-.chip small{font-size:12px;color:var(--mute);font-weight:500}
+.chip{flex:none;display:flex;align-items:center;gap:6px;min-height:34px;padding:5px 11px 5px 9px;border-radius:99px;cursor:pointer;
+  background:rgba(10,20,26,.82);border:1px solid var(--line);font-size:13px;font-weight:500;transition:background .2s,border-color .2s,opacity .2s}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.chip small{font-size:11px;color:var(--mute);font-weight:500}
 .chip[aria-pressed="false"]{opacity:.55}
 .chip[aria-pressed="false"] i{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
 .chip:focus-visible,.btn:focus-visible,.prov:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 
 /* markers */
-.pin{width:36px;height:36px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;cursor:pointer;
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;cursor:pointer;
   background:var(--c);border:2px solid #0a141a;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .15s}
-.pin svg{transform:rotate(45deg);width:18px;height:18px;stroke:#0a141a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pin svg{transform:rotate(45deg);width:15px;height:15px;stroke:#0a141a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pin.on{transform:rotate(-45deg) scale(1.22);border-color:#fff}
 .mk{padding:6px}            /* bigger touch target around the pin */
 body.far .mk-town,.hidden{display:none!important}
-.cluster{display:none;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:99px;background:rgba(10,20,26,.9);border:1px solid var(--line);
-  cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-.cluster span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--paper);color:var(--ink);font-size:12px}
+.cluster{display:none;align-items:center;gap:7px;padding:5px 10px 5px 5px;border-radius:99px;background:rgba(10,20,26,.9);border:1px solid var(--line);
+  cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.cluster span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--paper);color:var(--ink);font-size:12px}
 body.far .cluster{display:flex}
-.rlabel{padding:5px 10px 5px 8px;border-radius:99px;background:rgba(10,20,26,.88);border:1px solid var(--line);font-size:12px;font-weight:600;
-  white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
-.rlabel i{width:10px;height:4px;border-radius:2px;background:var(--c)}
+.rlabel{padding:3px 8px 3px 6px;border-radius:99px;background:rgba(10,20,26,.88);border:1px solid var(--line);font-size:10.5px;font-weight:600;
+  white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(0,0,0,.35);opacity:.92}
+.rlabel i{width:8px;height:3px;border-radius:2px;background:var(--c)}
 .rlabel.on{background:var(--paper);color:var(--ink)}
 .peak{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none;white-space:nowrap}
 .peak::after{content:"";display:block;width:1px;height:10px;margin:2px auto 0;background:rgba(255,255,255,.7)}
 
-.summit{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:4px;cursor:pointer}
-.summit i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f8f9fa;border:2px solid #0a141a;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .15s}
-.summit svg{width:16px;height:16px;fill:#0a141a}
-.summit span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap}
-.summit.on i{transform:scale(1.2);background:var(--sun)}
+.summit{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:6px;cursor:pointer}
+.summit i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#f8f9fa;border:1.5px solid #0a141a;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:transform .15s}
+.summit svg{width:11px;height:11px;fill:#0a141a}
+.summit span{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap}
+.summit.on i{transform:scale(1.35);background:var(--sun)}
 /* sheet: bottom sheet on phones, side panel on desktop */
 #sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;max-height:56vh;max-height:56dvh;overflow:auto;overscroll-behavior:contain;
   background:var(--ink2);border-radius:18px 18px 0 0;border-top:1px solid var(--line);box-shadow:0 -10px 40px rgba(0,0,0,.45);
@@ -111,10 +111,10 @@ body.sheet #hint{opacity:0}
 #loading small{display:block;text-align:center;color:var(--mute);font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin-top:6px}
 
 @media(min-width:820px){
-  #top{right:auto;width:auto;background:none;padding:18px 20px}
+  #top{right:auto;width:auto;background:none;padding:14px 16px}
   #brand,#chips{background:rgba(10,20,26,.82);border:1px solid var(--line);border-radius:14px}
-  #brand{padding:10px 14px}
-  #chips{padding:6px;display:inline-flex}
+  #brand{padding:7px 12px}
+  #chips{padding:4px;display:inline-flex}
   #chips .chip{background:transparent;border-color:transparent}
   #chips .chip[aria-pressed="true"]{background:rgba(243,239,232,.08);border-color:var(--line)}
   #sheet{left:auto;right:16px;top:16px;bottom:16px;width:400px;max-height:none;border-radius:16px;border:1px solid var(--line);transform:translateX(calc(100% + 24px))}
@@ -207,17 +207,18 @@ const START = mobile()
   : {center:[-72.965,-49.300], zoom:11.6, pitch:60, bearing:-62};
 const routeColor = ['match', ['get','id'], ...Object.entries(G.routes).flatMap(([k, r]) => [k, r.color]), 'fitzapr', '#f8f9fa', '#fff'];
 
+const AREA = [-73.40,-49.63,-72.64,-49.03];   // imagery/relief are not requested outside this box
 const map = new maplibregl.Map({
-  container:'map', ...START, maxPitch:80, minZoom:9, maxZoom:18.5,
-  maxBounds:[[-73.6,-49.75],[-72.4,-48.95]],
+  container:'map', ...START, maxPitch:80, minZoom:10, maxZoom:18.5,
+  maxBounds:[[-73.32,-49.58],[-72.72,-49.08]],   // only the area of the activities
   pixelRatio: Math.min(devicePixelRatio, mobile() ? 1.6 : 1.5), maxTileCacheSize:500, fadeDuration:200,
   attributionControl:{compact:true},
   style:{
     version:8,
     sources:{
-      sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,
+      sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,bounds:AREA,
            attribution:'© Esri, Maxar, Earthstar Geographics'},
-      dem:{type:'raster-dem',tiles:['dem://{z}/{x}/{y}'],tileSize:512,maxzoom:12,encoding:'terrarium',attribution:'Relieve © Mapterhorn (Copernicus GLO-30)'},
+      dem:{type:'raster-dem',tiles:['dem://{z}/{x}/{y}'],tileSize:512,maxzoom:12,bounds:AREA,encoding:'terrarium',attribution:'Relieve © Mapterhorn (Copernicus GLO-30)'},
       granite:{type:'raster',tiles:['granite://{z}/{x}/{y}'],tileSize:512,minzoom:11,maxzoom:14,bounds:[-73.125,-49.305,-73.015,-49.25]},
       ...(contourUrl ? {contours:{type:'vector',tiles:[contourUrl],maxzoom:15}} : {}),
       routes:{type:'geojson',data:ROUTES,attribution:'Senderos © OpenStreetMap'}
@@ -246,7 +247,7 @@ const map = new maplibregl.Map({
       {id:'r-hit',type:'line',source:'routes',layout:{'line-join':'round','line-cap':'round'},
        paint:{'line-color':'#000','line-opacity':0.01,'line-width':28}}
     ],
-    sky:{'sky-color':'#6d93b3','horizon-color':'#ead9c6','fog-color':'#b9c6cf','sky-horizon-blend':0.55,'horizon-fog-blend':0.5,'fog-ground-blend':0.35,'atmosphere-blend':0.9}
+    sky:{'sky-color':'#6d93b3','horizon-color':'#ead9c6','fog-color':'#b9c6cf','sky-horizon-blend':0.55,'horizon-fog-blend':0.6,'fog-ground-blend':0.25,'atmosphere-blend':0.9}
   }
 });
 if (Q.includes('debug')) window.__m = map;
