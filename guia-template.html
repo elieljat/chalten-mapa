@@ -207,10 +207,10 @@ const START = mobile()
   : {center:[-72.965,-49.300], zoom:11.6, pitch:60, bearing:-62};
 const routeColor = ['match', ['get','id'], ...Object.entries(G.routes).flatMap(([k, r]) => [k, r.color]), 'fitzapr', '#f8f9fa', '#fff'];
 
-const AREA = [-73.40,-49.63,-72.64,-49.03];   // imagery/relief are not requested outside this box
+const AREA = [-73.40,-49.63,-72.36,-48.88];   // imagery/relief are not requested outside this box
 const map = new maplibregl.Map({
   container:'map', ...START, maxPitch:80, minZoom:10, maxZoom:18.5,
-  maxBounds:[[-73.32,-49.58],[-72.72,-49.08]],   // only the area of the activities
+  maxBounds:[[-73.32,-49.58],[-72.45,-48.95]],   // activities + town and the Río de las Vueltas valley (rafting, estancias)
   pixelRatio: Math.min(devicePixelRatio, mobile() ? 1.6 : 1.5), maxTileCacheSize:500, fadeDuration:200,
   attributionControl:{compact:true},
   style:{
