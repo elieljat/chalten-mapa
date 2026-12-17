@@ -5,6 +5,8 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a141a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-192.png">
 <title>El Chaltén — guía del pueblo (maqueta)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,6 +131,20 @@ body.sheet #hint{opacity:0}
 #view button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #view button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 body.sheet #view{opacity:0;pointer-events:none}
+#offline{position:relative}
+#offline .pct{font-size:12px;font-variant-numeric:tabular-nums}
+#offline.done{color:#8fe3a8;border-color:rgba(143,227,168,.4)}
+#offline.busy svg{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+#toast{position:fixed;z-index:5;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%);max-width:min(92vw,420px);width:max-content;
+  background:rgba(10,20,26,.94);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.4;
+  opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+#toast i{display:block;height:3px;margin-top:8px;border-radius:2px;background:rgba(243,239,232,.15);overflow:hidden}
+#toast i b{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+.tag[hidden]{display:none}
+.tag.off{background:rgba(147,165,173,.15);color:var(--paper);border-color:rgba(147,165,173,.4)}
+@media (prefers-reduced-motion:reduce){#offline.busy svg{animation:none}}
 @media(min-width:820px){#view{left:20px;bottom:30px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -137,15 +153,17 @@ body.sheet #view{opacity:0;pointer-events:none}
 <div id="map" role="region" aria-label="Mapa de El Chaltén"></div>
 
 <header id="top">
-  <div id="brand"><b>El Chaltén</b><span>Guía del pueblo</span> <span class="tag">Maqueta</span></div>
+  <div id="brand"><b>El Chaltén</b><span>Guía del pueblo</span> <span class="tag">Maqueta</span> <span class="tag off" id="nosignal" hidden>Sin señal</span></div>
   <nav id="chips" aria-label="Capas del mapa"></nav>
 </header>
 
 <div id="view" aria-label="Vista del mapa">
   <button id="rotL" aria-label="Girar el mapa a la izquierda"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
   <button id="rotR" aria-label="Girar el mapa a la derecha"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>
+  <button id="offline" aria-label="Guardar el mapa para usar sin señal" title="Guardar para usar sin señal"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg><span class="pct" hidden></span></button>
   <button id="home"><svg viewBox="0 0 24 24"><path d="M3 20 9 8l4 7 3-5 5 10z"/></svg>Fitz y Torre</button>
 </div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="hint">Tocá una ruta o un punto para ver la ficha</div>
 
 <aside id="sheet" aria-live="polite" aria-hidden="true">
@@ -513,6 +531,77 @@ let shown = false;
 const reveal = () => { if (shown) return; shown = true; const l = $('#loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 700); };
 map.once('idle', reveal); setTimeout(reveal, 9000);
 setTimeout(() => $('#hint').style.opacity = 0, 9000);
+
+// ---------- sin señal: service worker + paquete para guardar ----------
+// What the pack holds: our relief/granite tiles, the Mapterhorn relief for the whole area,
+// the map library and the fonts. Satellite tiles are only kept as the person views them.
+const PACKV = 'da29199cd2.2';   // bump the suffix when the pack holds different things
+const LIBS = ['https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js', 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css',
+  'https://unpkg.com/maplibre-contour@0.1.0/dist/index.min.js', 'img/icon-192.png', 'img/icon-512.png'];
+const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap';
+function packList() {
+  const urls = [...LIBS];
+  const tile = (lon, lat, z) => { const n = 2 ** z, r = lat * Math.PI / 180;
+    return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; };
+  for (let z = 5; z <= 12; z++) {
+    const [x0, y0] = tile(AREA[0], AREA[3], z), [x1, y1] = tile(AREA[2], AREA[1], z);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const k = `${z}/${x}/${y}`;
+      urls.push(`https://tiles.mapterhorn.com/${k}.webp`);   // the contour lines read these even where we have our own
+      if (DEM_LOCAL.has(k)) urls.push(`dem/${k}.webp`);
+    }
+  }
+  for (const k of GRANITE) urls.push(`granite/${k}.webp`);
+  return urls;
+}
+const toast = $('#toast'), offBtn = $('#offline'), pct = offBtn.querySelector('.pct');
+let toastT;
+function say(html, ms = 0) {
+  toast.innerHTML = html; toast.classList.add('on'); clearTimeout(toastT);
+  if (ms) toastT = setTimeout(() => toast.classList.remove('on'), ms);
+}
+const packed = () => localStorage.getItem('chalten-pack') === PACKV;
+function markDone() { offBtn.classList.add('done'); offBtn.setAttribute('aria-label', 'Mapa guardado para usar sin señal'); offBtn.title = 'Guardado para usar sin señal'; }
+if (packed()) markDone();
+
+async function savePack() {
+  if (!('serviceWorker' in navigator) || !('caches' in window)) return say('Este navegador no permite guardar el mapa.', 5000);
+  if (!navigator.onLine) return say('Hace falta conexión para guardar el mapa. Probá con el wifi del alojamiento.', 5000);
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, {once:true}); setTimeout(r, 4000); });
+  navigator.storage?.persist?.();
+  const urls = packList();
+  try {   // font files depend on the browser: read them from the stylesheet it gets
+    const css = await (await fetch(FONTS)).text();
+    urls.push(...[...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]));
+  } catch {}
+  offBtn.classList.add('busy'); offBtn.disabled = true; pct.hidden = false;
+  let done = 0, failed = 0, i = 0;
+  const show = () => { const p = Math.round(done / urls.length * 100); pct.textContent = p + '%';
+    say(`Guardando el mapa para usar sin señal… ${p}%<i><b style="width:${p}%"></b></i>`); };
+  show();
+  await Promise.all(Array.from({length:6}, async () => {
+    while (i < urls.length) {
+      const u = urls[i++];
+      try { const r = await fetch(u); if (!r.ok) failed++; } catch { failed++; }
+      done++; if (done % 5 === 0 || done === urls.length) show();
+    }
+  }));
+  offBtn.classList.remove('busy'); offBtn.disabled = false; pct.hidden = true;
+  if (failed > urls.length * 0.02) return say(`No se pudo guardar todo (${failed} partes fallaron). Tocá de nuevo con mejor conexión.`, 7000);
+  localStorage.setItem('chalten-pack', PACKV); markDone();
+  say('Listo: el relieve y las fichas funcionan sin señal. La foto satelital se guarda a medida que mirás cada zona: antes de salir, abrí la ficha de tu ruta.', 9000);
+}
+offBtn.addEventListener('click', () => packed()
+  ? say('El mapa ya está guardado en este celular. La foto satelital se guarda a medida que mirás cada zona.', 6000)
+  : savePack());
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+const signal = () => { $('#nosignal').hidden = navigator.onLine;
+  if (!navigator.onLine) say(packed() ? 'Sin señal: usando el mapa guardado.' : 'Sin señal: se ve solo lo que ya cargaste. Con conexión, tocá el botón de descarga para guardar el mapa.', 6000); };
+addEventListener('online', signal); addEventListener('offline', signal);
+if (!navigator.onLine) signal();
 }
 </script>
 </body>
