@@ -136,5 +136,30 @@ window.GUIA = {
     {id: 'guardaparques', cat: 'servicios', kind: 'Guardaparques', name: 'Centro de Visitantes · Guardaparques', lon: -72.88000, lat: -49.33760,
      addr: 'Entrada del pueblo (ubicación aproximada)', price: '', hours: 'Horario a confirmar',
      desc: 'Estado de los senderos, registro de travesías y charlas para visitantes.', generic: true}
-  ]
+  ],
+
+  // Descuentos de ejemplo para el cupón (los reales se acuerdan con cada comercio).
+  // pct: porcentaje; es/en: en qué se aplica. Lugares y prestadores sin entrada no tienen cupón.
+  deals: {
+    'tres-lenguas':    {pct: 10, es: 'en la estadía', en: 'off your stay'},
+    'nire-bajo':       {pct: 10, es: 'en la estadía', en: 'off your stay'},
+    'piedra-lenta':    {pct: 8,  es: 'en la estadía', en: 'off your stay'},
+    'camping-vueltas': {pct: 15, es: 'en la parcela', en: 'off your pitch'},
+    'fonda-arriero':   {pct: 10, es: 'en la cuenta', en: 'off the bill'},
+    'tirolesa':        {pct: 15, es: 'en la primera pinta', en: 'off your first pint'},
+    'doble-nudo':      {pct: 10, es: 'en la vianda para el sendero', en: 'off your trail lunch'},
+    'la-huella':       {pct: 10, es: 'en la compra', en: 'off your purchase'},
+    'equipo-vertical': {pct: 15, es: 'en el alquiler', en: 'off the rental'},
+    'ruta23':          {pct: 5,  es: 'en el pasaje', en: 'off the ticket'},
+    'farmacia':        {pct: 5,  es: 'en el botiquín de montaña', en: 'off a first-aid kit'},
+    // guías y agencias: el descuento vale para cualquiera de sus salidas
+    huella:    {pct: 10, es: 'en la salida', en: 'off the trip'},
+    sastrugi:  {pct: 5,  es: 'en la salida', en: 'off the trip'},
+    cordada:   {pct: 5,  es: 'en la salida', en: 'off the trip'},
+    mochila:   {pct: 10, es: 'en la salida', en: 'off the trip'},
+    pasolento: {pct: 10, es: 'en la salida', en: 'off the trip'},
+    hieloroca: {pct: 5,  es: 'en la salida', en: 'off the trip'},
+    altura:    {pct: 5,  es: 'en la salida', en: 'off the trip'},
+    norte:     {pct: 5,  es: 'en la salida', en: 'off the trip'}
+  }
 };

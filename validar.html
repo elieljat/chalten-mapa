@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a141a">
+<title>Validar cupón — Guía de El Chaltén (maqueta)</title>
+<link rel="icon" href="img/icon-192.png">
+<style>
+:root{--ink:#0a141a;--ink3:#16262f;--paper:#f3efe8;--sun:#ff7a3d;--mute:#93a5ad;--line:rgba(243,239,232,.13);--ok:#1f7a5a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--ink);color:var(--paper);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:440px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 40px}
+header{display:flex;align-items:baseline;gap:10px;margin-bottom:18px}
+header b{font:400 24px/1 Georgia,'Times New Roman',serif}
+header span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:22px;margin:0 0 6px}
+p{margin:0 0 12px}
+.demo{font-size:13px;background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.4);color:#ffd98a;border-radius:12px;padding:10px 12px;margin-bottom:18px}
+.card{background:#fff;color:#0d1b2a;border-radius:18px;overflow:hidden}
+.st{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:12px;text-align:center;color:#fff;background:var(--ok)}
+.st.used{background:#6b7a82}.st.exp,.st.bad{background:#c0392b}
+.pct{font:400 64px/1 Georgia,serif;text-align:center;margin:16px 0 0}
+.what{text-align:center;font-weight:600;margin:4px 16px 0}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:16px;padding-top:14px;border-top:1px solid #e3e7ea}
+dt{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6b7a82}
+dd{margin:2px 0 0;font-weight:600}
+.full{grid-column:1/-1}
+.code{font:700 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+.btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--sun);color:#1a0b03;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;margin-top:14px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--paper);border:1px solid rgba(243,239,232,.3)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+video{width:100%;border-radius:14px;margin-top:14px;background:#000}
+label{display:block;font-size:13px;color:var(--mute);margin:18px 0 6px}
+input{width:100%;min-height:50px;border-radius:12px;border:1px solid rgba(243,239,232,.3);background:var(--ink3);color:var(--paper);font:600 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;padding:10px 12px;text-transform:uppercase}
+.msg{font-size:14px;color:var(--mute);margin-top:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <header><b>El Chaltén</b><span>Validar cupón</span></header>
+  <div class="demo"><b>Maqueta.</b> Esta página muestra cómo valida el comercio. Todavía no está conectada a un servidor: no comprueba si el cupón es auténtico y lo marca como usado solo en este celular.</div>
+  <section id="result" class="hidden" aria-live="polite"></section>
+  <section id="scan">
+    <h1>Escaneá el QR del turista</h1>
+    <p>También podés abrir la cámara del celular y apuntar al QR: abre esta misma página con el cupón.</p>
+    <button class="btn" id="cam">Abrir la cámara</button>
+    <video id="video" class="hidden" playsinline muted></video>
+    <p class="msg" id="cammsg"></p>
+    <form id="byCode">
+      <label for="code">O escribí el código</label>
+      <input id="code" maxlength="10" placeholder="CHT-XXXXXX" autocomplete="off" autocapitalize="characters">
+      <button class="btn ghost" type="submit">Buscar</button>
+      <p class="msg" id="codemsg"></p>
+    </form>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const USED = 'chalten-validados';
+const usedSet = () => { try { return new Set(JSON.parse(localStorage.getItem(USED)) || []); } catch { return new Set(); } };
+const fmt = t => new Date(t).toLocaleDateString('es-AR', {day:'numeric', month:'short', year:'numeric'});
+
+function decode(hash) {
+  const m = /(?:^|[#&])c=([A-Za-z0-9_-]+)/.exec(hash); if (!m) return null;
+  try {
+    const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, ch => ch.charCodeAt(0))));
+    return /^CHT-[A-Z2-9]{6}$/.test(o.c) ? o : null;
+  } catch { return null; }
+}
+
+function show(o) {
+  const r = $('#result');
+  if (!o) {
+    r.innerHTML = `<div class="card"><div class="st bad">QR no válido</div><p style="padding:16px;margin:0">Este QR no es un cupón de la guía.</p></div>`;
+  } else {
+    const used = usedSet().has(o.c), exp = Date.now() > o.e;
+    const st = used ? ['used', 'Ya usado'] : exp ? ['exp', 'Vencido'] : ['', 'Válido'];
+    r.innerHTML = `<div class="card">
+      <div class="st ${st[0]}">${st[1]}</div>
+      <div class="pct">${Number(o.p)}%</div>
+      <p class="what">${esc(o.d)}</p>
+      <dl>
+        <div class="full"><dt>Comercio</dt><dd>${esc(o.n)}</dd></div>
+        <div class="full"><dt>A nombre de</dt><dd>${esc(o.w)}</dd></div>
+        <div><dt>Código</dt><dd class="code">${esc(o.c)}</dd></div>
+        <div><dt>Vence</dt><dd>${fmt(o.e)}</dd></div>
+      </dl>
+    </div>
+    ${!used && !exp ? `<button class="btn" id="mark">Aplicar descuento y marcar como usado</button>` : ''}
+    <button class="btn ghost" id="again">Validar otro cupón</button>`;
+    $('#mark') && ($('#mark').onclick = () => {
+      const s = usedSet(); s.add(o.c);
+      try { localStorage.setItem(USED, JSON.stringify([...s])); } catch {}
+      show(o);
+    });
+  }
+  r.classList.remove('hidden'); $('#scan').classList.add('hidden');
+  $('#again') ? $('#again').onclick = reset : null;
+  if (!o) { r.insertAdjacentHTML('beforeend', '<button class="btn ghost" id="again">Validar otro cupón</button>'); $('#again').onclick = reset; }
+}
+function reset() {
+  history.replaceState(null, '', location.pathname);
+  $('#result').classList.add('hidden'); $('#scan').classList.remove('hidden');
+  $('#code').value = ''; $('#codemsg').textContent = '';
+}
+
+// camera: the browser's own QR reader where there is one (Chrome on Android); otherwise the phone's camera app works too
+let stream = null;
+$('#cam').onclick = async () => {
+  if (!('BarcodeDetector' in window)) {
+    $('#cammsg').textContent = 'Este navegador no lee QR desde la página. Usá la app de cámara del celular: al apuntar al QR se abre esta página con el cupón.';
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  } catch {
+    $('#cammsg').textContent = 'No se pudo abrir la cámara. Revisá el permiso del navegador o escribí el código.';
+    return;
+  }
+  const v = $('#video'); v.srcObject = stream; v.classList.remove('hidden'); await v.play();
+  const det = new BarcodeDetector({formats:['qr_code']});
+  const tick = async () => {
+    if (!stream) return;
+    try {
+      const [hit] = await det.detect(v);
+      if (hit) { stop(); const u = hit.rawValue; show(decode(u.includes('#') ? u.slice(u.indexOf('#')) : u)); return; }
+    } catch {}
+    requestAnimationFrame(tick);
+  };
+  tick();
+};
+function stop() { stream?.getTracks().forEach(t => t.stop()); stream = null; $('#video').classList.add('hidden'); }
+
+$('#byCode').onsubmit = e => {
+  e.preventDefault();
+  const c = $('#code').value.trim().toUpperCase();
+  $('#codemsg').textContent = /^CHT-[A-Z2-9]{6}$/.test(c)
+    ? 'En la maqueta el cupón se valida escaneando el QR. Con el sistema conectado también se va a poder buscar por código.'
+    : 'El código tiene la forma CHT- y seis letras o números.';
+};
+
+if (location.hash) show(decode(location.hash));
+addEventListener('hashchange', () => location.hash && show(decode(location.hash)));
+</script>
+</body>
+</html>

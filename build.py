@@ -19,6 +19,6 @@ for src, out in [('template.html', 'index.html'), ('guia-template.html', 'guia.h
     print('ok', out, len(html))
 
 # service worker for the guide (works without signal)
-shellv = digest([d/'guia.html', d/'data.js', d/'data-en.js', d/'manifest.webmanifest', d/'sw-template.js'])
+shellv = digest([d/'guia.html', d/'data.js', d/'data-en.js', d/'lib/qrcode.js', d/'manifest.webmanifest', d/'sw-template.js'])
 (d/'sw.js').write_text(rd('sw-template.js').replace('__SHELLV__', shellv).replace('__LOCALV__', localv), encoding='utf-8')
 print('ok sw.js', shellv, localv)

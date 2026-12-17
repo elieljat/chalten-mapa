@@ -104,6 +104,34 @@ p{margin:0 0 12px;color:#d9dfe0}
   background:var(--sun);color:#1a0b03;font-weight:600;font-size:14px;text-decoration:none;border:0;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--paper);border:1px solid rgba(243,239,232,.3)}
 .note{font-size:12px;color:var(--mute);margin-top:16px}
+/* cupones */
+.deal{display:flex;align-items:center;gap:12px;background:rgba(255,122,61,.1);border:1px dashed rgba(255,122,61,.55);border-radius:12px;padding:10px 12px;margin:14px 0}
+.deal .pct{flex:none;font:400 30px/1 'Instrument Serif',serif;color:var(--sun)}
+.deal .txt{flex:1;font-size:13px;line-height:1.35}
+.deal .txt strong{display:block;font-size:14px}
+.deal .txt small{color:var(--mute)}
+.deal .btn{flex:none;min-height:40px;padding:8px 14px}
+.prov .deal{margin:10px 0 12px;padding:8px 10px}
+.prov .deal .pct{font-size:24px}
+.coupon{background:#fff;color:#0d1b2a;border-radius:18px;overflow:hidden;margin:6px 0 14px;text-align:center}
+.coupon .st{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:7px;background:#1f7a5a;color:#fff}
+.coupon .st.used{background:#6b7a82}.coupon .st.exp{background:#ffc857;color:#0d1b2a}
+.coupon .qr{width:min(62vw,240px);aspect-ratio:1;margin:16px auto 6px;display:block}
+.coupon .qr svg{width:100%;height:100%;display:block}
+.coupon .code{font:700 19px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+.coupon .show{font-size:12px;color:#55646c;margin:4px 16px 0}
+.coupon dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;text-align:left;margin:16px;padding-top:14px;border-top:1px solid #e3e7ea}
+.coupon dt{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6b7a82}
+.coupon dd{margin:2px 0 0;font-size:14px;font-weight:600}
+.coupon .big{grid-column:1/-1}
+.coupon .big dd{font-size:17px}
+.cform label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+.cform input{width:100%;min-height:46px;border-radius:10px;border:1px solid rgba(243,239,232,.3);background:var(--ink3);color:var(--paper);font:inherit;font-size:16px;padding:10px 12px}
+.cform input:focus{outline:2px solid var(--sun);outline-offset:1px}
+.clist{display:grid;gap:8px}
+.clist button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--ink3);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.clist button small{display:block;color:var(--mute);font-size:12px}
+.clist .pct{font:400 24px/1 'Instrument Serif',serif;color:var(--sun)}
 
 #hint{position:fixed;z-index:3;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%);background:rgba(10,20,26,.88);border:1px solid var(--line);
   border-radius:99px;padding:9px 16px;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
@@ -143,6 +171,11 @@ body.sheet #view{opacity:0;pointer-events:none}
 #toast i{display:block;height:3px;margin-top:8px;border-radius:2px;background:rgba(243,239,232,.15);overflow:hidden}
 #toast i b{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
 .tag[hidden]{display:none}
+.cbtn{cursor:pointer;font:inherit;font-size:10px;font-weight:600;letter-spacing:.12em;margin-left:auto;align-self:center;background:rgba(255,122,61,.16);color:#ffb08a;border-color:rgba(255,122,61,.45)}
+.cbtn:not([hidden])+.langbtn{margin-left:0}
+#brand b{white-space:nowrap}
+@media(max-width:440px){#brand:has(.cbtn:not([hidden])) > span:not(.tag){display:none}}
+.cbtn:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .langbtn{cursor:pointer;background:rgba(243,239,232,.08);color:var(--paper);border-color:rgba(243,239,232,.3);font:inherit;font-size:10px;font-weight:600;letter-spacing:.12em;margin-left:auto;align-self:center}
 .langbtn:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .tag.off{background:rgba(147,165,173,.15);color:var(--paper);border-color:rgba(147,165,173,.4)}
@@ -155,7 +188,7 @@ body.sheet #view{opacity:0;pointer-events:none}
 <div id="map" role="region" aria-label="Mapa de El Chaltén"></div>
 
 <header id="top">
-  <div id="brand"><b>El Chaltén</b><span>Guía del pueblo</span> <span class="tag">Maqueta</span> <span class="tag off" id="nosignal" hidden>Sin señal</span> <button id="lang" class="tag langbtn" hidden></button></div>
+  <div id="brand"><b>El Chaltén</b><span>Guía del pueblo</span> <span class="tag">Maqueta</span> <span class="tag off" id="nosignal" hidden>Sin señal</span> <button id="mycoupons" class="tag cbtn" hidden></button> <button id="lang" class="tag langbtn" hidden></button></div>
   <nav id="chips" aria-label="Capas del mapa"></nav>
 </header>
 
@@ -178,6 +211,7 @@ body.sheet #view{opacity:0;pointer-events:none}
 
 <script src="data.js"></script>
 <script src="data-en.js"></script>
+<script src="lib/qrcode.js"></script>
 <script crossorigin="anonymous" src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script crossorigin="anonymous" src="https://unpkg.com/maplibre-contour@0.1.0/dist/index.min.js"></script>
 <script>
@@ -221,6 +255,7 @@ if (EN && window.GUIA_EN) {   // lay the English text over the Spanish data (arr
     const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u); }; }
 
 const G = window.GUIA, STATS = __STATS__;
+G.deals ||= {};   // an old cached data.js may not have discounts yet
 const ROUTES = {type:'FeatureCollection', features:[
   ...__ROUTES__.features.map(f => ({...f, properties:{...f.properties, cat:'rutas'}})),
   ...__EXTRA__.features.map(f => ({...f, properties:{...f.properties, cat:f.properties.kind}}))]};
@@ -491,7 +526,8 @@ const provList = (ids, key) => ids.map(pid => {
       <div class="row"><div><b>${esc(p.name)}</b> <span class="tag">${L('Ejemplo', 'Sample')}</span><div style="font-size:13px;color:var(--mute)">${esc(p.type)}</div></div>
       <div class="price">${L('desde', 'from')}<strong>${esc(p.prices[key])}</strong>${L('por persona', 'per person')}</div></div>
       <p>${esc(p.blurb)}</p>
-      <div class="btns"><a class="btn" href="${sample(pid)}#contacto">${L('Contactar', 'Contact')}</a><a class="btn ghost" href="${sample(pid)}">${L('Ver web', 'Website')}</a></div>
+      ${dealBox(pid)}
+      <div class="btns"><a class="btn${G.deals[pid] ? ' ghost' : ''}" href="${sample(pid)}#contacto">${L('Contactar', 'Contact')}</a><a class="btn ghost" href="${sample(pid)}">${L('Ver web', 'Website')}</a></div>
     </div>`;
   }).join('');
 function sheetFor(id, r, provs, extra) {
@@ -551,8 +587,9 @@ function openPlace(p) {
     <div class="eyebrow" style="--c:${c.color}"><i></i>${esc(c.name)} · ${esc(p.kind)}</div>
     <h2>${esc(p.name)} <span class="tag">${L('Ejemplo', 'Sample')}</span></h2>
     <p>${esc(p.desc)}</p>
+    ${dealBox(p.id)}
     <ul class="facts">${facts}</ul>
-    <div class="btns"><a class="btn" href="${sample(p.id)}">${L('Ver web', 'Website')}</a><a class="btn ghost" href="${dir}" target="_blank" rel="noopener">${L('Cómo llegar', 'Directions')}</a></div>
+    <div class="btns"><a class="btn${G.deals[p.id] ? ' ghost' : ''}" href="${sample(p.id)}">${L('Ver web', 'Website')}</a><a class="btn ghost" href="${dir}" target="_blank" rel="noopener">${L('Cómo llegar', 'Directions')}</a></div>
     <div class="note">${p.generic ? L('Servicio de referencia con ubicación aproximada: no es un dato oficial.', 'Reference service with an approximate location: not official information.') : L('Negocio ficticio, creado para mostrar cómo se vería la guía.', 'Fictitious business, created to show how the guide would look.')}</div>`);
   requestAnimationFrame(() => map.easeTo({center:[p.lon, p.lat], zoom:Math.max(map.getZoom(), 15.6), pitch:50, padding:pad(), duration:1000}));
 }
@@ -573,12 +610,115 @@ const reveal = () => { if (shown) return; shown = true; const l = $('#loading');
 map.once('idle', reveal); setTimeout(reveal, 9000);
 setTimeout(() => $('#hint').style.opacity = 0, 9000);
 
+// ---------- cupones (modo maqueta: el cupón vive en el celular; el servidor se conecta después) ----------
+// Same flow as BariOff's individual benefit: the tourist takes the coupon, shows a QR, the business validates it
+// and marks it used. The date of a trip is arranged directly with the provider: the coupon does not book.
+const CKEY = 'chalten-cupones', DAYS = 30;
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0/O/I/1, as in BariOff
+const loadC = () => { try { return JSON.parse(localStorage.getItem(CKEY)) || []; } catch { return []; } };
+const saveC = cs => { try { localStorage.setItem(CKEY, JSON.stringify(cs)); } catch {} };
+const ownerOf = id => G.places.find(p => p.id === id) || (G.providers[id] && {id, ...G.providers[id], provider:true});
+const dealText = d => `${d.pct}% ${EN ? d.en : d.es}`;
+const cState = c => c.used ? 'used' : (Date.now() > c.expires ? 'exp' : 'ok');
+const activeFor = id => loadC().find(c => c.id === id && cState(c) === 'ok');
+function newCode() {
+  const r = crypto.getRandomValues(new Uint8Array(6));
+  return 'CHT-' + [...r].map(b => ALPHA[b % ALPHA.length]).join('');
+}
+const b64u = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const qrUrl = c => new URL('validar.html', location.href).href.split('?')[0] + '#c=' + b64u({c:c.code, i:c.id, n:c.name, w:c.who, p:c.pct, d:c.what, e:c.expires, t:c.created});
+function qrSvg(text) {
+  if (!window.qrcode) return '';
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({cellSize:4, margin:2, scalable:true});
+}
+function dealBox(id) {
+  const d = G.deals[id]; if (!d) return '';
+  const have = activeFor(id);
+  return `<div class="deal"><span class="pct">${d.pct}%</span>
+    <div class="txt"><strong>${esc(dealText(d))}</strong><small>${L('Cupón gratis', 'Free coupon')} · ${L('Ejemplo', 'Sample')}</small></div>
+    <button class="btn" data-coupon="${esc(id)}">${have ? L('Ver cupón', 'View coupon') : L('Sacar cupón', 'Get coupon')}</button></div>`;
+}
+function couponForm(id) {
+  const o = ownerOf(id), d = G.deals[id];
+  let who = ''; try { who = localStorage.getItem('chalten-nombre') || ''; } catch {}
+  openSheet(`
+    <div style="height:8px"></div>
+    <div class="eyebrow" style="--c:var(--sun)"><i></i>${L('Cupón gratis', 'Free coupon')}</div>
+    <h2>${d.pct}% ${esc(EN ? d.en : d.es)}</h2>
+    <p>${esc(o.name)}. ${L('Mostrás el QR al pagar y el descuento se aplica en el momento.', 'Show the QR when you pay and the discount is applied on the spot.')}
+      ${o.provider ? L('La fecha de la salida la coordinás directo con el guía.', 'You arrange the date of the trip directly with the guide.') : ''}</p>
+    <form class="cform" id="cform">
+      <label for="cwho">${L('¿A nombre de quién?', 'Name on the coupon')}</label>
+      <input id="cwho" name="who" required maxlength="40" autocomplete="name" value="${esc(who)}" placeholder="${L('Nombre y apellido', 'Full name')}">
+      <div class="btns" style="margin-top:14px"><button class="btn" type="submit">${L('Generar cupón', 'Create coupon')}</button></div>
+    </form>
+    <div class="note">${L(`Vale por ${DAYS} días y se usa una vez. Queda guardado en este celular, también sin señal.`, `Valid for ${DAYS} days, single use. It stays saved on this phone, even without signal.`)}
+      ${L('Comercios y descuentos de ejemplo: todavía no hay comercios adheridos.', 'Sample businesses and discounts: no business has joined yet.')}</div>`);
+  $('#cform').onsubmit = e => {
+    e.preventDefault();
+    const w = $('#cwho').value.trim(); if (!w) return;
+    try { localStorage.setItem('chalten-nombre', w); } catch {}
+    const now = Date.now();
+    const c = {code:newCode(), id, name:o.name, who:w, pct:d.pct, what:EN ? d.en : d.es, created:now, expires:now + DAYS * 864e5, used:false, demo:true};
+    saveC([c, ...loadC()]); refreshCBtn(); showCoupon(c.code);
+  };
+}
+function showCoupon(code) {
+  const c = loadC().find(x => x.code === code); if (!c) return;
+  const st = cState(c), fmt = t => new Date(t).toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
+  const o = ownerOf(c.id);
+  openSheet(`
+    <div style="height:8px"></div>
+    <div class="coupon">
+      <div class="st ${st === 'ok' ? '' : st}">${{ok:L('Activo', 'Active'), used:L('Usado', 'Used'), exp:L('Vencido', 'Expired')}[st]}</div>
+      <div class="qr" role="img" aria-label="${L('Código QR del cupón', 'Coupon QR code')} ${c.code}">${qrSvg(qrUrl(c))}</div>
+      <div class="code">${c.code}</div>
+      <p class="show">${L('Mostrá este QR al pagar', 'Show this QR when you pay')}</p>
+      <dl>
+        <div class="big"><dt>${L('Descuento', 'Discount')}</dt><dd>${c.pct}% ${esc(c.what)}</dd></div>
+        <div class="big"><dt>${L('En', 'At')}</dt><dd>${esc(c.name)}</dd></div>
+        <div><dt>${L('A nombre de', 'Name')}</dt><dd>${esc(c.who)}</dd></div>
+        <div><dt>${L('Vence', 'Expires')}</dt><dd>${fmt(c.expires)}</dd></div>
+      </dl>
+    </div>
+    ${o?.provider ? `<p style="font-size:14px">${L('La fecha la coordinás directo con el guía: el cupón no reserva lugar.', 'Arrange the date directly with the guide: the coupon does not reserve a place.')}</p>` : ''}
+    <div class="btns">${o && !o.provider ? `<button class="btn ghost" data-place="${esc(c.id)}">${L('Ver el comercio', 'View the business')}</button>` : ''}
+      <button class="btn ghost" data-mine="1">${L('Mis cupones', 'My coupons')}</button></div>
+    <div class="note">${L('Cupón de ejemplo: la maqueta todavía no está conectada a los comercios.', 'Sample coupon: the prototype is not yet connected to the businesses.')}</div>`);
+}
+function myCoupons() {
+  const cs = loadC();
+  openSheet(`
+    <div style="height:8px"></div>
+    <div class="eyebrow" style="--c:var(--sun)"><i></i>${L('Guardados en este celular', 'Saved on this phone')}</div>
+    <h2>${L('Mis cupones', 'My coupons')}</h2>
+    ${cs.length ? `<div class="clist">${cs.map(c => `<button data-show="${c.code}"><span><b>${esc(c.name)}</b><small>${c.code} · ${{ok:L('Activo', 'Active'), used:L('Usado', 'Used'), exp:L('Vencido', 'Expired')}[cState(c)]}</small></span><span class="pct">${c.pct}%</span></button>`).join('')}</div>`
+      : `<p>${L('Todavía no sacaste cupones. Tocá un comercio o una salida en el mapa.', 'No coupons yet. Tap a business or a trip on the map.')}</p>`}`);
+}
+const cbtn = $('#mycoupons');
+function refreshCBtn() {
+  const n = loadC().filter(c => cState(c) === 'ok').length;
+  cbtn.hidden = !loadC().length;
+  cbtn.textContent = `${L('Cupones', 'Coupons')} ${n}`;
+  cbtn.setAttribute('aria-label', L(`Mis cupones: ${n} activos`, `My coupons: ${n} active`));
+}
+cbtn.onclick = myCoupons;
+refreshCBtn();
+content.addEventListener('click', e => {
+  const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place]'); if (!b) return;
+  if (b.dataset.coupon) { const a = activeFor(b.dataset.coupon); a ? showCoupon(a.code) : couponForm(b.dataset.coupon); }
+  else if (b.dataset.show) showCoupon(b.dataset.show);
+  else if (b.dataset.mine) myCoupons();
+  else if (b.dataset.place) openPlace(G.places.find(p => p.id === b.dataset.place));
+});
+
 // ---------- sin señal: service worker + paquete para guardar ----------
 // What the pack holds: our relief/granite tiles, the Mapterhorn relief for the whole area,
 // the map library and the fonts. Satellite tiles are only kept as the person views them.
-const PACKV = '__LOCALV__.2';   // bump the suffix when the pack holds different things
+const PACKV = '__LOCALV__.3';   // bump the suffix when the pack holds different things
 const LIBS = ['https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js', 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css',
-  'https://unpkg.com/maplibre-contour@0.1.0/dist/index.min.js', 'img/icon-192.png', 'img/icon-512.png'];
+  'https://unpkg.com/maplibre-contour@0.1.0/dist/index.min.js', 'lib/qrcode.js', 'img/icon-192.png', 'img/icon-512.png'];
 const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap';
 function packList() {
   const urls = [...LIBS];
