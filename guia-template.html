@@ -143,6 +143,8 @@ body.sheet #view{opacity:0;pointer-events:none}
 #toast i{display:block;height:3px;margin-top:8px;border-radius:2px;background:rgba(243,239,232,.15);overflow:hidden}
 #toast i b{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
 .tag[hidden]{display:none}
+.langbtn{cursor:pointer;background:rgba(243,239,232,.08);color:var(--paper);border-color:rgba(243,239,232,.3);font:inherit;font-size:10px;font-weight:600;letter-spacing:.12em;margin-left:auto;align-self:center}
+.langbtn:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .tag.off{background:rgba(147,165,173,.15);color:var(--paper);border-color:rgba(147,165,173,.4)}
 @media (prefers-reduced-motion:reduce){#offline.busy svg{animation:none}}
 @media(min-width:820px){#view{left:20px;bottom:30px}}
@@ -153,7 +155,7 @@ body.sheet #view{opacity:0;pointer-events:none}
 <div id="map" role="region" aria-label="Mapa de El Chaltén"></div>
 
 <header id="top">
-  <div id="brand"><b>El Chaltén</b><span>Guía del pueblo</span> <span class="tag">Maqueta</span> <span class="tag off" id="nosignal" hidden>Sin señal</span></div>
+  <div id="brand"><b>El Chaltén</b><span>Guía del pueblo</span> <span class="tag">Maqueta</span> <span class="tag off" id="nosignal" hidden>Sin señal</span> <button id="lang" class="tag langbtn" hidden></button></div>
   <nav id="chips" aria-label="Capas del mapa"></nav>
 </header>
 
@@ -175,10 +177,49 @@ body.sheet #view{opacity:0;pointer-events:none}
 <div id="loading"><div><b>El Chaltén</b><small>Cargando el mapa</small></div></div>
 
 <script src="data.js"></script>
+<script src="data-en.js"></script>
 <script crossorigin="anonymous" src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script crossorigin="anonymous" src="https://unpkg.com/maplibre-contour@0.1.0/dist/index.min.js"></script>
 <script>
 {
+// ---------- language: ?lang=en|es, then the last choice, then the phone's language ----------
+const LANG = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'es') { try { localStorage.setItem('chalten-lang', q); } catch {} return q; }
+  try { const s = localStorage.getItem('chalten-lang'); if (s === 'en' || s === 'es') return s; } catch {}
+  return /^es\b/i.test(navigator.language || 'es') ? 'es' : 'en';
+})();
+const EN = LANG === 'en', LOC = EN ? 'en-US' : 'es-AR';
+const L = (es, en) => EN ? en : es;
+if (EN && window.GUIA_EN) {   // lay the English text over the Spanish data (arrays matched by id)
+  const over = (base, add) => {
+    for (const [k, v] of Object.entries(add)) {
+      if (Array.isArray(v)) for (const a of v) { const b = base[k].find(x => x.id === a.id); if (b) Object.assign(b, a); }
+      else if (v && typeof v === 'object' && base[k]) over(base[k], v);
+      else base[k] = v;
+    }
+  };
+  over(window.GUIA, window.GUIA_EN);
+  for (const p of Object.values(window.GUIA.providers)) for (const k in p.prices) p.prices[k] = p.prices[k].replace(/(\d)\.(\d{3})/g, '$1,$2');
+  document.documentElement.lang = 'en';
+  document.title = 'El Chaltén — town guide (prototype)';
+  for (const [sel, attr, txt] of [
+    ['#map', 'aria-label', 'Map of El Chaltén'], ['#chips', 'aria-label', 'Map layers'], ['#view', 'aria-label', 'Map view'],
+    ['#brand span', 'text', 'Town guide'], ['#brand .tag', 'text', 'Prototype'], ['#nosignal', 'text', 'No signal'],
+    ['#rotL', 'aria-label', 'Rotate the map left'], ['#rotR', 'aria-label', 'Rotate the map right'],
+    ['#offline', 'aria-label', 'Save the map for use without signal'], ['#offline', 'title', 'Save for use without signal'],
+    ['#hint', 'text', 'Tap a route or a pin to see its details'], ['#close', 'aria-label', 'Close'],
+    ['#loading small', 'text', 'Loading the map']]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    attr === 'text' ? el.textContent = txt : el.setAttribute(attr, txt);
+  }
+  const h = document.querySelector('#home'); h.lastChild.textContent = 'Fitz & Torre';
+}
+{ const b = document.querySelector('#lang'); b.hidden = false;
+  b.textContent = EN ? 'ES' : 'EN'; b.setAttribute('aria-label', EN ? 'Ver en español' : 'View in English'); b.lang = EN ? 'es' : 'en';
+  b.onclick = () => { try { localStorage.setItem('chalten-lang', EN ? 'es' : 'en'); } catch {}
+    const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u); }; }
+
 const G = window.GUIA, STATS = __STATS__;
 const ROUTES = {type:'FeatureCollection', features:[
   ...__ROUTES__.features.map(f => ({...f, properties:{...f.properties, cat:'rutas'}})),
@@ -342,7 +383,7 @@ cluster.onclick = e => { e.stopPropagation(); goTown(); };
 addMarker(cluster, [-72.8875, -49.3300]);
 function updateCluster() {
   const n = G.places.filter(p => state[p.cat]).length;
-  cluster.innerHTML = `<span>${n}</span>El Chaltén · lugares`;
+  cluster.innerHTML = `<span>${n}</span>El Chaltén · ${L('lugares', 'places')}`;
   cluster.classList.toggle('hidden', n === 0);
 }
 updateCluster();
@@ -377,7 +418,7 @@ for (const sm of G.summits) {
   const el = document.createElement('button');
   el.className = 'summit'; el.dataset.layer = 'ascensiones';
   el.innerHTML = `<i><svg viewBox="0 0 24 24"><path d="M3 20 10 6l3 5 2-3 6 12z"/></svg></i>${['fitz','torre'].includes(sm.id) ? `<span>${esc(sm.name)}</span>` : ''}`;   // only the two big names, the rest stay as icons
-  el.setAttribute('aria-label', `Ascensión al ${sm.name}`);
+  el.setAttribute('aria-label', L(`Ascensión al ${sm.name}`, `Climb ${sm.name}`));
   el.onclick = e => { e.stopPropagation(); openSummit(sm); };
   spins[sm.id] = el;
   addMarker(el, [sm.lon, sm.lat]);
@@ -431,10 +472,10 @@ function profile(id, color) {
   const s = STATS[id], v = s.prof, lo = s.min, hi = s.max, W = 300, H = 84;
   const pts = v.map((e, i) => [i / (v.length - 1) * W, H - 6 - (e - lo) / Math.max(1, hi - lo) * (H - 16)]);
   const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  return `<svg class="prof" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Perfil de altura de ${lo} a ${hi} metros">
+  return `<svg class="prof" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="${L(`Perfil de altura de ${lo} a ${hi} metros`, `Elevation profile from ${lo} to ${hi} metres`)}">
     <defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".45"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
     <path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#pg)"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-    <div class="profax"><span>${lo} m</span><span>Perfil · ${s.km} km</span><span>${hi} m</span></div>`;
+    <div class="profax"><span>${lo} m</span><span>${L('Perfil', 'Profile')} · ${s.km.toLocaleString(LOC)} km</span><span>${hi} m</span></div>`;
 }
 
 function openRoute(id) {
@@ -447,49 +488,49 @@ function openRoute(id) {
 const provList = (ids, key) => ids.map(pid => {
     const p = G.providers[pid];
     return `<div class="prov">
-      <div class="row"><div><b>${esc(p.name)}</b> <span class="tag">Ejemplo</span><div style="font-size:13px;color:var(--mute)">${esc(p.type)}</div></div>
-      <div class="price">desde<strong>${esc(p.prices[key])}</strong>por persona</div></div>
+      <div class="row"><div><b>${esc(p.name)}</b> <span class="tag">${L('Ejemplo', 'Sample')}</span><div style="font-size:13px;color:var(--mute)">${esc(p.type)}</div></div>
+      <div class="price">${L('desde', 'from')}<strong>${esc(p.prices[key])}</strong>${L('por persona', 'per person')}</div></div>
       <p>${esc(p.blurb)}</p>
-      <div class="btns"><a class="btn" href="${sample(pid)}#contacto">Contactar</a><a class="btn ghost" href="${sample(pid)}">Ver web</a></div>
+      <div class="btns"><a class="btn" href="${sample(pid)}#contacto">${L('Contactar', 'Contact')}</a><a class="btn ghost" href="${sample(pid)}">${L('Ver web', 'Website')}</a></div>
     </div>`;
   }).join('');
 function sheetFor(id, r, provs, extra) {
   const s = STATS[id], ski = r.cat === 'esqui';
   return `
     <div class="hero" style="background-image:url('${r.photo}')"></div>
-    <div class="eyebrow" style="--c:${r.color}"><i></i>${ski ? 'Esquí de travesía' : 'Trekking'} · ${r.kind === 'ida' ? 'ida y vuelta' : 'circuito'}</div>
+    <div class="eyebrow" style="--c:${r.color}"><i></i>${ski ? L('Esquí de travesía', 'Ski touring') : L('Trekking', 'Hiking')} · ${r.kind === 'ida' ? L('ida y vuelta', 'out and back') : L('circuito', 'loop')}</div>
     <h2>${esc(r.name)}</h2>
     <p>${esc(r.desc)}</p>
     <div class="stats" style="--c:${r.color}">
-      <div><small>Distancia${r.kind === 'ida' ? ' (ida)' : ''}</small><b>${s.km.toLocaleString('es-AR')} km</b></div>
-      <div><small>Desnivel positivo${r.kind === 'ida' ? ' (ida)' : ''}</small><b>+${s.up.toLocaleString('es-AR')} m</b></div>
-      <div><small>Dificultad</small><b>${esc(r.dif)}</b>${dots(r.difN)}</div>
-      <div><small>Tiempo</small><b style="font-size:15px">${esc(r.time)}</b></div>
+      <div><small>${L('Distancia', 'Distance')}${r.kind === 'ida' ? L(' (ida)', ' (one way)') : ''}</small><b>${s.km.toLocaleString(LOC)} km</b></div>
+      <div><small>${L('Desnivel positivo', 'Elevation gain')}${r.kind === 'ida' ? L(' (ida)', ' (one way)') : ''}</small><b>+${s.up.toLocaleString(LOC)} m</b></div>
+      <div><small>${L('Dificultad', 'Difficulty')}</small><b>${esc(r.dif)}</b>${dots(r.difN)}</div>
+      <div><small>${L('Tiempo', 'Time')}</small><b style="font-size:15px">${esc(r.time)}</b></div>
     </div>
-    ${r.season ? `<p style="font-size:14px"><b>Temporada:</b> ${esc(r.season)}</p>` : ''}
+    ${r.season ? `<p style="font-size:14px"><b>${L('Temporada', 'Season')}:</b> ${esc(r.season)}</p>` : ''}
     ${extra}
-    <h3>Guías y agencias que la hacen</h3>
+    <h3>${L('Guías y agencias que la hacen', 'Guides and agencies')}</h3>
     ${provs}
-    <div class="note">${r.note ? esc(r.note) + ' ' : ''}Distancia y desnivel calculados sobre OpenStreetMap y el relieve Copernicus: son aproximados. Los guías, agencias y precios son ficticios.</div>`;
+    <div class="note">${r.note ? esc(r.note) + ' ' : ''}${L('Distancia y desnivel calculados sobre OpenStreetMap y el relieve Copernicus: son aproximados. Los guías, agencias y precios son ficticios.', 'Distance and elevation gain are calculated from OpenStreetMap and Copernicus terrain data, so they are approximate. Guides, agencies and prices are fictitious.')}</div>`;
 }
 function openSummit(sm) {
   select({type:'summit', id:sm.id, cat:'ascensiones', line:sm.approach});
   const ap = sm.approach && STATS[sm.approach];
   openSheet(`
     <div class="hero" style="background-image:url('${sm.photo}')"></div>
-    <div class="eyebrow" style="--c:#f8f9fa"><i></i>Ascensión · ${sm.alt.toLocaleString('es-AR')} m</div>
+    <div class="eyebrow" style="--c:#f8f9fa"><i></i>${L('Ascensión', 'Climb')} · ${sm.alt.toLocaleString(LOC)} m</div>
     <h2>${esc(sm.name)}</h2>
     <p>${esc(sm.desc)}</p>
     <div class="stats">
-      <div style="grid-column:1/-1"><small>Vía clásica</small><b style="font-size:15px">${esc(sm.route)}</b></div>
-      <div><small>Altura</small><b>${sm.alt.toLocaleString('es-AR')} m</b></div>
-      <div><small>Duración</small><b style="font-size:15px">${esc(sm.time)}</b></div>
-      <div style="grid-column:1/-1"><small>Nivel</small><b style="font-size:15px">${esc(sm.level)}</b></div>
+      <div style="grid-column:1/-1"><small>${L('Vía clásica', 'Classic route')}</small><b style="font-size:15px">${esc(sm.route)}</b></div>
+      <div><small>${L('Altura', 'Height')}</small><b>${sm.alt.toLocaleString(LOC)} m</b></div>
+      <div><small>${L('Duración', 'Duration')}</small><b style="font-size:15px">${esc(sm.time)}</b></div>
+      <div style="grid-column:1/-1"><small>${L('Nivel', 'Level')}</small><b style="font-size:15px">${esc(sm.level)}</b></div>
     </div>
-    ${ap ? `<p style="font-size:14px">Aproximación desde Río Blanco: ${ap.km.toLocaleString('es-AR')} km y +${ap.up.toLocaleString('es-AR')} m (línea punteada, trazado aproximado).</p>` : ''}
-    <h3>Guías que la hacen</h3>
+    ${ap ? `<p style="font-size:14px">${L(`Aproximación desde Río Blanco: ${ap.km.toLocaleString(LOC)} km y +${ap.up.toLocaleString(LOC)} m (línea punteada, trazado aproximado).`, `Approach from Río Blanco: ${ap.km.toLocaleString(LOC)} km and +${ap.up.toLocaleString(LOC)} m (dotted line, approximate track).`)}</p>` : ''}
+    <h3>${L('Guías que la hacen', 'Guides')}</h3>
     ${provList(sm.providers, sm.id)}
-    <div class="note">Vías y niveles orientativos: el grado y la logística se confirman con el guía según la temporada. Guías y precios ficticios.</div>`);
+    <div class="note">${L('Vías y niveles orientativos: el grado y la logística se confirman con el guía según la temporada. Guías y precios ficticios.', 'Routes and levels are a guide only: grade and logistics are confirmed with the guide for each season. Guides and prices are fictitious.')}</div>`);
   requestAnimationFrame(() => sm.approach ? fitRoute(sm.approach, 14) :
     map.easeTo({center:[sm.lon, sm.lat], zoom:13.2, pitch:62, bearing:NICE, padding:pad(), duration:1600}));
 }
@@ -503,16 +544,16 @@ function fitRoute(id, maxZoom = 13.6) {
 function openPlace(p) {
   select({type:'place', id:p.id, cat:p.cat});
   const c = G.cats[p.cat];
-  const facts = [['Dirección', p.addr], ['Horario', p.hours], ['Precios', p.price]].filter(f => f[1]).map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('');
+  const facts = [[L('Dirección', 'Address'), p.addr], [L('Horario', 'Hours'), p.hours], [L('Precios', 'Prices'), p.price]].filter(f => f[1]).map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('');
   const dir = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
   openSheet(`
     <div style="height:8px"></div>
     <div class="eyebrow" style="--c:${c.color}"><i></i>${esc(c.name)} · ${esc(p.kind)}</div>
-    <h2>${esc(p.name)} <span class="tag">Ejemplo</span></h2>
+    <h2>${esc(p.name)} <span class="tag">${L('Ejemplo', 'Sample')}</span></h2>
     <p>${esc(p.desc)}</p>
     <ul class="facts">${facts}</ul>
-    <div class="btns"><a class="btn" href="${sample(p.id)}">Ver web</a><a class="btn ghost" href="${dir}" target="_blank" rel="noopener">Cómo llegar</a></div>
-    <div class="note">${p.generic ? 'Servicio de referencia con ubicación aproximada: no es un dato oficial.' : 'Negocio ficticio, creado para mostrar cómo se vería la guía.'}</div>`);
+    <div class="btns"><a class="btn" href="${sample(p.id)}">${L('Ver web', 'Website')}</a><a class="btn ghost" href="${dir}" target="_blank" rel="noopener">${L('Cómo llegar', 'Directions')}</a></div>
+    <div class="note">${p.generic ? L('Servicio de referencia con ubicación aproximada: no es un dato oficial.', 'Reference service with an approximate location: not official information.') : L('Negocio ficticio, creado para mostrar cómo se vería la guía.', 'Fictitious business, created to show how the guide would look.')}</div>`);
   requestAnimationFrame(() => map.easeTo({center:[p.lon, p.lat], zoom:Math.max(map.getZoom(), 15.6), pitch:50, padding:pad(), duration:1000}));
 }
 
@@ -561,12 +602,12 @@ function say(html, ms = 0) {
   if (ms) toastT = setTimeout(() => toast.classList.remove('on'), ms);
 }
 const packed = () => localStorage.getItem('chalten-pack') === PACKV;
-function markDone() { offBtn.classList.add('done'); offBtn.setAttribute('aria-label', 'Mapa guardado para usar sin señal'); offBtn.title = 'Guardado para usar sin señal'; }
+function markDone() { offBtn.classList.add('done'); offBtn.setAttribute('aria-label', L('Mapa guardado para usar sin señal', 'Map saved for use without signal')); offBtn.title = L('Guardado para usar sin señal', 'Saved for use without signal'); }
 if (packed()) markDone();
 
 async function savePack() {
-  if (!('serviceWorker' in navigator) || !('caches' in window)) return say('Este navegador no permite guardar el mapa.', 5000);
-  if (!navigator.onLine) return say('Hace falta conexión para guardar el mapa. Probá con el wifi del alojamiento.', 5000);
+  if (!('serviceWorker' in navigator) || !('caches' in window)) return say(L('Este navegador no permite guardar el mapa.', 'This browser cannot save the map.'), 5000);
+  if (!navigator.onLine) return say(L('Hace falta conexión para guardar el mapa. Probá con el wifi del alojamiento.', 'You need a connection to save the map. Try your accommodation\'s wifi.'), 5000);
   await navigator.serviceWorker.ready;
   if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, {once:true}); setTimeout(r, 4000); });
   navigator.storage?.persist?.();
@@ -578,7 +619,7 @@ async function savePack() {
   offBtn.classList.add('busy'); offBtn.disabled = true; pct.hidden = false;
   let done = 0, failed = 0, i = 0;
   const show = () => { const p = Math.round(done / urls.length * 100); pct.textContent = p + '%';
-    say(`Guardando el mapa para usar sin señal… ${p}%<i><b style="width:${p}%"></b></i>`); };
+    say(`${L('Guardando el mapa para usar sin señal…', 'Saving the map for use without signal…')} ${p}%<i><b style="width:${p}%"></b></i>`); };
   show();
   await Promise.all(Array.from({length:6}, async () => {
     while (i < urls.length) {
@@ -588,18 +629,18 @@ async function savePack() {
     }
   }));
   offBtn.classList.remove('busy'); offBtn.disabled = false; pct.hidden = true;
-  if (failed > urls.length * 0.02) return say(`No se pudo guardar todo (${failed} partes fallaron). Tocá de nuevo con mejor conexión.`, 7000);
+  if (failed > urls.length * 0.02) return say(L(`No se pudo guardar todo (${failed} partes fallaron). Tocá de nuevo con mejor conexión.`, `Not everything could be saved (${failed} parts failed). Tap again with a better connection.`), 7000);
   localStorage.setItem('chalten-pack', PACKV); markDone();
-  say('Listo: el relieve y las fichas funcionan sin señal. La foto satelital se guarda a medida que mirás cada zona: antes de salir, abrí la ficha de tu ruta.', 9000);
+  say(L('Listo: el relieve y las fichas funcionan sin señal. La foto satelital se guarda a medida que mirás cada zona: antes de salir, abrí la ficha de tu ruta.', 'Done: the terrain and all the details work without signal. Satellite imagery is saved as you look at each area, so open your route before you head out.'), 9000);
 }
 offBtn.addEventListener('click', () => packed()
-  ? say('El mapa ya está guardado en este celular. La foto satelital se guarda a medida que mirás cada zona.', 6000)
+  ? say(L('El mapa ya está guardado en este celular. La foto satelital se guarda a medida que mirás cada zona.', 'The map is already saved on this phone. Satellite imagery is saved as you look at each area.'), 6000)
   : savePack());
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
   navigator.serviceWorker.register('sw.js').catch(() => {});
 const signal = () => { $('#nosignal').hidden = navigator.onLine;
-  if (!navigator.onLine) say(packed() ? 'Sin señal: usando el mapa guardado.' : 'Sin señal: se ve solo lo que ya cargaste. Con conexión, tocá el botón de descarga para guardar el mapa.', 6000); };
+  if (!navigator.onLine) say(packed() ? L('Sin señal: usando el mapa guardado.', 'No signal: using the saved map.') : L('Sin señal: se ve solo lo que ya cargaste. Con conexión, tocá el botón de descarga para guardar el mapa.', 'No signal: you only see what has already loaded. Once you have a connection, tap the download button to save the map.'), 6000); };
 addEventListener('online', signal); addEventListener('offline', signal);
 if (!navigator.onLine) signal();
 }
