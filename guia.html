@@ -104,6 +104,18 @@ p{margin:0 0 12px;color:#d9dfe0}
   background:var(--sun);color:#1a0b03;font-weight:600;font-size:14px;text-decoration:none;border:0;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--paper);border:1px solid rgba(243,239,232,.3)}
 .note{font-size:12px;color:var(--mute);margin-top:16px}
+/* clima */
+.wxl{display:grid;gap:0;margin-top:6px}
+.wxd{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.wxd:first-child{border-top:0}
+.wxd .day b{display:block;font-size:14px}
+.wxd .day small{color:var(--mute);font-size:12px}
+.wxd .main{font-size:14px;line-height:1.45}
+.wxd .main strong{font-weight:600}
+.wxd .main .t{float:right;font-variant-numeric:tabular-nums;font-weight:600}
+.wxd .main small{display:block;color:var(--mute);font-size:12.5px}
+.wxd .main small.hi{color:#ffb08a}
+.wxsun{font-size:13px;color:var(--mute);margin:-4px 0 8px}
 /* cupones */
 .deal{display:flex;align-items:center;gap:12px;background:rgba(255,122,61,.1);border:1px dashed rgba(255,122,61,.55);border-radius:12px;padding:10px 12px;margin:14px 0}
 .deal .pct{flex:none;font:400 30px/1 'Instrument Serif',serif;color:var(--sun)}
@@ -196,6 +208,7 @@ body.sheet #view{opacity:0;pointer-events:none}
   <button id="rotL" aria-label="Girar el mapa a la izquierda"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
   <button id="rotR" aria-label="Girar el mapa a la derecha"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>
   <button id="offline" aria-label="Guardar el mapa para usar sin señal" title="Guardar para usar sin señal"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg><span class="pct" hidden></span></button>
+  <button id="wx" aria-label="Clima de los próximos días" title="Clima"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A5.5 5.5 0 0 0 7 9.5 4.3 4.3 0 0 0 7 18z"/></svg></button>
   <button id="home"><svg viewBox="0 0 24 24"><path d="M3 20 9 8l4 7 3-5 5 10z"/></svg>Fitz y Torre</button>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -241,7 +254,7 @@ if (EN && window.GUIA_EN) {   // lay the English text over the Spanish data (arr
     ['#map', 'aria-label', 'Map of El Chaltén'], ['#chips', 'aria-label', 'Map layers'], ['#view', 'aria-label', 'Map view'],
     ['#brand span', 'text', 'Town guide'], ['#brand .tag', 'text', 'Prototype'], ['#nosignal', 'text', 'No signal'],
     ['#rotL', 'aria-label', 'Rotate the map left'], ['#rotR', 'aria-label', 'Rotate the map right'],
-    ['#offline', 'aria-label', 'Save the map for use without signal'], ['#offline', 'title', 'Save for use without signal'],
+    ['#offline', 'aria-label', 'Save the map for use without signal'], ['#wx', 'aria-label', 'Weather for the next days'], ['#wx', 'title', 'Weather'], ['#offline', 'title', 'Save for use without signal'],
     ['#hint', 'text', 'Tap a route or a pin to see its details'], ['#close', 'aria-label', 'Close'],
     ['#loading small', 'text', 'Loading the map']]) {
     const el = document.querySelector(sel); if (!el) continue;
@@ -609,6 +622,57 @@ let shown = false;
 const reveal = () => { if (shown) return; shown = true; const l = $('#loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 700); };
 map.once('idle', reveal); setTimeout(reveal, 9000);
 setTimeout(() => $('#hint').style.opacity = 0, 9000);
+
+// ---------- clima: texto simple, se abre con el botón; el último pronóstico queda guardado para ver sin señal ----------
+// Two points in one request: the town (402 m) and the foot of the Fitz Roy (~2500 m model height) for the needles.
+const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=-49.331,-49.271&longitude=-72.886,-73.043'
+  + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset'
+  + '&hourly=cloud_cover,wind_speed_700hPa&timezone=America%2FArgentina%2FRio_Gallegos&forecast_days=7';
+const WX_KEY = 'chalten-clima';
+const WMO = c => c === 0 ? L('Despejado', 'Clear') : c === 1 ? L('Mayormente despejado', 'Mostly clear') : c === 2 ? L('Parcialmente nublado', 'Partly cloudy')
+  : c === 3 ? L('Nublado', 'Overcast') : c <= 48 ? L('Niebla', 'Fog') : c <= 57 ? L('Llovizna', 'Drizzle') : c <= 67 ? L('Lluvia', 'Rain')
+  : c <= 77 ? L('Nieve', 'Snow') : c <= 82 ? L('Chaparrones', 'Showers') : c <= 86 ? L('Chaparrones de nieve', 'Snow showers') : L('Tormenta', 'Thunderstorm');
+async function getWx() {
+  let cached = null; try { cached = JSON.parse(localStorage.getItem(WX_KEY)); } catch {}
+  if (cached && Date.now() - cached.at < 3600e3) return cached;          // fresh enough: less than an hour old
+  if (!navigator.onLine) return cached ? {...cached, stale:true} : null;
+  try {
+    const r = await fetch(WX_URL); if (!r.ok) throw 0;
+    const [town, peak] = await r.json();
+    const w = {at:Date.now(), town:town.daily, peak:peak.hourly};
+    try { localStorage.setItem(WX_KEY, JSON.stringify(w)); } catch {}
+    return w;
+  } catch { return cached ? {...cached, stale:true} : null; }
+}
+async function openWx() {
+  select(null);
+  openSheet(`<div style="height:8px"></div><div class="eyebrow" style="--c:#74c0fc"><i></i>${L('Pronóstico', 'Forecast')}</div><h2>${L('Clima', 'Weather')}</h2><p class="note" id="wxload">${L('Cargando…', 'Loading…')}</p>`);
+  const w = await getWx();
+  if (!content.querySelector('#wxload')) return;   // the person already opened something else
+  if (!w) { content.querySelector('#wxload').textContent = L('No hay pronóstico guardado. Abrilo una vez con señal y queda guardado.', 'No saved forecast yet. Open it once with signal and it stays saved.'); return; }
+  const n = v => Math.round(v);
+  const days = w.town.time.map((t, i) => {
+    // the needles: daytime clouds (9 to 18 h) and the strongest wind at ~3000 m (6 to 20 h)
+    const hs = w.peak.cloud_cover.slice(i * 24 + 9, i * 24 + 18), ws = w.peak.wind_speed_700hPa.slice(i * 24 + 6, i * 24 + 20);
+    const cloud = hs.reduce((a, b) => a + b, 0) / hs.length, high = Math.max(...ws);
+    const peaks = cloud < 30 ? L('despejadas', 'clear') : cloud < 70 ? L('parcialmente tapadas', 'partly covered') : L('tapadas', 'covered');
+    const d = new Date(t + 'T12:00');
+    const name = i === 0 ? L('Hoy', 'Today') : i === 1 ? L('Mañana', 'Tomorrow') : d.toLocaleDateString(LOC, {weekday:'long'});
+    const rain = w.town.precipitation_sum[i];
+    return `<div class="wxd"><div class="day"><b>${name[0].toUpperCase() + name.slice(1)}</b><small>${d.toLocaleDateString(LOC, {day:'numeric', month:'short'})}</small></div>
+      <div class="main"><span class="t">${n(w.town.temperature_2m_min[i])}° / ${n(w.town.temperature_2m_max[i])}°</span><strong>${WMO(w.town.weather_code[i])}</strong>
+        <small>${L('Viento', 'Wind')} ${n(w.town.wind_speed_10m_max[i])} km/h, ${L('ráfagas', 'gusts')} ${n(w.town.wind_gusts_10m_max[i])}${rain >= 0.5 ? ` · ${L('lluvia', 'rain')} ${rain.toLocaleString(LOC, {maximumFractionDigits:1})} mm` : ''}</small>
+        <small class="${high >= 70 ? 'hi' : ''}">${L('Agujas', 'Peaks')}: ${peaks} · ${L('viento arriba', 'wind up high')} ${n(high)} km/h</small></div></div>`;
+  }).join('');
+  const hm = s => s.slice(11, 16);
+  const when = new Date(w.at).toLocaleString(LOC, {weekday:'short', hour:'2-digit', minute:'2-digit'});
+  openSheet(`<div style="height:8px"></div><div class="eyebrow" style="--c:#74c0fc"><i></i>${L('Pronóstico', 'Forecast')}</div>
+    <h2>${L('Clima en El Chaltén', 'Weather in El Chaltén')}</h2>
+    <p class="wxsun">${L('Amanecer', 'Sunrise')} ${hm(w.town.sunrise[0])} · ${L('Atardecer', 'Sunset')} ${hm(w.town.sunset[0])}</p>
+    <div class="wxl">${days}</div>
+    <div class="note">${w.stale ? L(`Sin señal: pronóstico guardado el ${when}.`, `No signal: forecast saved on ${when}.`) + ' ' : ''}${L('Pronóstico de modelo, orientativo: "agujas" es la nubosidad de día y el viento cerca de los 3000 m. Antes de salir a la montaña consultá también con guardaparques.', 'Model forecast, a guide only: "peaks" means daytime cloud and wind near 3000 m. Before heading into the mountains, also check with the park rangers.')} ${L('Datos', 'Data')}: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo</a>.</div>`);
+}
+$('#wx').onclick = openWx;
 
 // ---------- cupones: los emite el servidor (Supabase, proyecto chalten-guia) y quedan guardados en el celular ----------
 // Same flow as BariOff's individual benefit: the tourist takes the coupon, shows a QR, the business validates it
