@@ -149,12 +149,14 @@ p{margin:0 0 12px;color:#d9dfe0}
   border-radius:99px;padding:9px 16px;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
 body.sheet #hint{opacity:0}
 #loading{position:fixed;inset:0;z-index:9;background:var(--ink);display:grid;place-items:center;transition:opacity .6s}
-#loading b{display:block;text-align:center;font:400 34px 'Instrument Serif',serif}
+#loading b{font:400 34px 'Instrument Serif',serif}
 #loading small{display:block;text-align:center;color:var(--mute);font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin-top:6px}
-#lbar{display:block;width:200px;height:80px;margin:0 auto 14px}
-#lfill{transform-box:view-box;transform-origin:50% 100%;transform:scaleY(.03);animation:lstart 2.5s ease-out forwards;transition:transform .5s ease-out}
-@keyframes lstart{to{transform:scaleY(.12)}}   /* moves while the map library downloads, before any script runs */
-@media(prefers-reduced-motion:reduce){#lfill{transition:none}}
+#lbar{display:block;width:min(86vw,560px);height:auto;margin:0 auto;overflow:visible}
+#lline{fill:none;stroke:#fff;stroke-width:9;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:2860;stroke-dashoffset:2860;filter:drop-shadow(0 0 4px rgba(255,190,150,.85));animation:lstart 2.5s ease-out forwards}
+#ldot{fill:#fff;filter:drop-shadow(0 0 8px #ffb393)}
+@keyframes lstart{to{stroke-dashoffset:2574}}   /* moves while the map library downloads, before any script runs */
+#lnum{display:block;text-align:center;margin-top:22px;font:500 15px ui-monospace,'SFMono-Regular',Consolas,monospace;letter-spacing:.12em;color:var(--paper);font-variant-numeric:tabular-nums}
 
 @media(min-width:820px){
   #top{right:auto;width:auto;background:none;padding:14px 16px}
@@ -225,13 +227,10 @@ body.sheet #view{opacity:0;pointer-events:none}
 </aside>
 
 <div id="loading"><div>
-  <svg id="lbar" viewBox="0 0 200 80" role="progressbar" aria-label="Cargando el mapa">
-    <defs><clipPath id="lclip"><path d="M0 80 L22 69 L32 70 L42 60 L46 62 L51 45 L54 53 L58 41 L61 51 L66.5 24 L70.5 44 L75 41 L79.5 17 L83 9 L88 5.5 L94 6 L98.5 9 L101 15 L103.5 25 L107 33 L111 29 L114.5 39 L118 36 L123 47 L128 43 L136 55 L148 61 L168 67 L200 80 Z"/></clipPath>
-      <linearGradient id="lgrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a3d"/><stop offset=".55" stop-color="#ffb08a"/><stop offset="1" stop-color="#f3efe8"/></linearGradient></defs>
-    <path d="M0 80 L22 69 L32 70 L42 60 L46 62 L51 45 L54 53 L58 41 L61 51 L66.5 24 L70.5 44 L75 41 L79.5 17 L83 9 L88 5.5 L94 6 L98.5 9 L101 15 L103.5 25 L107 33 L111 29 L114.5 39 L118 36 L123 47 L128 43 L136 55 L148 61 L168 67 L200 80 Z" fill="rgba(243,239,232,.06)" stroke="rgba(243,239,232,.4)" stroke-width="1" stroke-linejoin="round"/>
-    <g clip-path="url(#lclip)"><rect id="lfill" width="200" height="80" fill="url(#lgrad)"/></g>
+  <svg id="lbar" viewBox="0 190 1600 320" role="progressbar" aria-label="Cargando el mapa" aria-valuemin="0" aria-valuemax="100">
+    <path id="lline" d="M0,462 L26,463 L38,459 L43,461 L51,461 L59,455 L61,455 L64,459 L67,459 L76,449 L91,425 L96,422 L97,413 L107,398 L108,378 L113,353 L115,351 L121,352 L124,349 L128,349 L130,353 L131,371 L135,379 L138,404 L141,408 L151,455 L153,455 L156,451 L166,408 L171,399 L174,399 L176,402 L179,418 L184,426 L187,427 L189,425 L197,424 L198,431 L204,438 L205,447 L208,447 L228,418 L239,420 L243,414 L257,414 L260,411 L263,401 L271,401 L274,404 L276,404 L279,400 L286,401 L292,395 L297,386 L300,386 L303,383 L311,383 L317,389 L326,391 L336,398 L340,421 L345,421 L348,418 L359,418 L365,425 L368,425 L370,419 L378,421 L386,412 L389,412 L398,421 L404,443 L425,453 L426,458 L433,465 L438,466 L443,446 L450,434 L452,421 L462,397 L466,382 L471,378 L480,363 L482,363 L484,369 L487,370 L494,356 L500,353 L505,353 L508,362 L516,368 L519,383 L522,386 L528,406 L537,415 L542,416 L543,423 L546,428 L558,426 L559,430 L562,430 L565,423 L571,423 L579,411 L582,410 L586,387 L606,387 L607,380 L608,414 L610,421 L616,425 L623,442 L628,442 L631,440 L632,432 L636,425 L640,368 L642,368 L643,375 L645,375 L662,338 L669,329 L694,275 L703,268 L704,264 L711,263 L713,266 L718,267 L723,288 L725,288 L728,298 L731,298 L732,306 L735,306 L738,311 L742,312 L744,320 L751,318 L753,321 L756,321 L762,312 L767,314 L772,313 L777,316 L779,320 L781,338 L789,343 L792,343 L793,331 L799,328 L826,264 L840,241 L844,238 L854,240 L858,235 L869,229 L873,224 L877,222 L884,222 L889,211 L896,203 L903,200 L908,200 L915,202 L920,208 L924,208 L927,214 L929,214 L937,224 L941,236 L946,242 L952,262 L968,259 L981,303 L982,314 L988,334 L998,354 L1003,373 L1006,376 L1010,387 L1014,390 L1018,401 L1026,401 L1034,390 L1040,390 L1041,383 L1045,379 L1050,380 L1052,390 L1059,391 L1062,397 L1066,396 L1068,390 L1081,394 L1087,388 L1089,382 L1092,382 L1094,387 L1097,387 L1100,384 L1105,377 L1106,370 L1109,365 L1121,366 L1127,364 L1132,368 L1135,368 L1138,361 L1144,358 L1150,358 L1157,363 L1161,363 L1163,375 L1171,378 L1174,398 L1178,398 L1179,408 L1181,409 L1188,411 L1193,409 L1197,405 L1201,394 L1205,397 L1219,397 L1224,395 L1234,399 L1241,399 L1244,393 L1247,393 L1255,399 L1264,410 L1274,410 L1285,419 L1295,416 L1296,432 L1304,437 L1308,437 L1318,447 L1325,468 L1331,476 L1333,482 L1341,481 L1350,492 L1353,491 L1362,494 L1373,492 L1381,488 L1385,492 L1401,494 L1405,488 L1413,488 L1416,484 L1418,484 L1426,492 L1444,497 L1447,494 L1453,494 L1463,484 L1475,483 L1488,475 L1498,476 L1504,473 L1514,460 L1516,460 L1518,466 L1521,466 L1526,454 L1530,453 L1545,470 L1550,483 L1554,488 L1557,488 L1560,484 L1562,484 L1577,498 L1599,499"/><circle id="ldot" r="15" cx="0" cy="462" opacity="0"/>
   </svg>
-  <b>El Chaltén</b><small>Cargando el mapa</small></div></div>
+  <span id="lnum">0</span><small>Cargando el mapa</small></div></div>
 
 <script src="data.js"></script>
 <script src="data-en.js"></script>
@@ -655,22 +654,35 @@ map.on('dataloading', e => { if (e.tile && !tiles.has(tkey(e))) tiles.set(tkey(e
 map.on('data', e => { if (e.tile) tiles.set(tkey(e), true); });
 map.on('error', e => { if (e.tile) tiles.set(tkey(e), true); });
 map.on('dataabort', e => { if (e.tile) tiles.delete(tkey(e)); });
-let prog = .12;
-const bar = $('#lfill');
+// the drawn line eases toward the real progress every frame, so it glides instead of jumping
+let prog = .1, drawn = .1, finishing = false;
+const line = $('#lline'), dot = $('#ldot'), num = $('#lnum'), lbar = $('#lbar');
+const LEN = line.getTotalLength(), LEN_D = 2860;   // LEN_D: the dash length set in the CSS
 const tickBar = setInterval(() => {
   const n = tiles.size, ok = [...tiles.values()].filter(Boolean).length;
-  const target = n ? .12 + .8 * ok / n : .12;
+  const target = n ? .1 + .82 * ok / n : .1;
   prog = Math.min(.95, Math.max(prog + .004, target));
-  bar.style.animation = 'none'; bar.style.transform = `scaleY(${prog})`;
-  $('#lbar').setAttribute('aria-valuenow', Math.round(prog * 100));
 }, 200);
+function drawBar() {
+  if (!$('#loading')) return;
+  const goal = finishing ? 1 : prog;
+  drawn += (goal - drawn) * (finishing ? .14 : .06);
+  if (goal - drawn < .002) drawn = goal;
+  line.style.animation = 'none'; line.style.strokeDashoffset = LEN_D * (1 - drawn);
+  const pt = line.getPointAtLength(LEN * drawn); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); dot.setAttribute('opacity', 1);
+  const pc = Math.round(drawn * 100); num.textContent = pc; lbar.setAttribute('aria-valuenow', pc);
+  if (finishing && drawn >= 1) return endLoading();
+  requestAnimationFrame(drawBar);
+}
+requestAnimationFrame(drawBar);
 let shown = false;
-const reveal = () => {
-  if (shown) return; shown = true; clearInterval(tickBar);
-  bar.style.animation = 'none'; bar.style.transform = 'scaleY(1)';
+const reveal = () => { if (shown) return; shown = true; clearInterval(tickBar); finishing = true; setTimeout(endLoading, 2500); };   // backstop if frames are paused
+let ended = false;
+function endLoading() {
+  if (ended) return; ended = true;
   const l = $('#loading');
-  setTimeout(() => { l.style.opacity = 0; setTimeout(() => l.remove(), 700); setTimeout(rise, 350); }, 450);
-};
+  setTimeout(() => { l.style.opacity = 0; setTimeout(() => l.remove(), 700); setTimeout(rise, 350); }, 250);
+}
 map.once('idle', reveal); setTimeout(reveal, 9000);
 setTimeout(() => $('#hint').style.opacity = 0, 9000);
 

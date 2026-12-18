@@ -2,7 +2,7 @@
 // Pages and data: served from the cache at once, refreshed in the background (revalidated, so the HTTP cache never hands back a stale copy).
 // Relief, granite and libraries: cache first (they never change for a given build).
 // Satellite: saved as the person looks at the map, up to SAT_MAX tiles.
-const SHELL = 'chalten-shell-dcbce43a6a';
+const SHELL = 'chalten-shell-b3439eb5fe';
 const LOCAL = 'chalten-local-da29199cd2';     // our sculpted relief and granite tiles
 const DEM = 'chalten-dem';                     // Mapterhorn relief, same URLs every build
 const SAT = 'chalten-sat';
