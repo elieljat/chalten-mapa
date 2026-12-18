@@ -336,7 +336,8 @@ const map = new maplibregl.Map({
       sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,bounds:AREA,
            attribution:'© Esri, Maxar, Earthstar Geographics'},
       dem:{type:'raster-dem',tiles:['dem://{z}/{x}/{y}'],tileSize:512,maxzoom:12,bounds:AREA,encoding:'terrarium',attribution:'Relieve © Mapterhorn (Copernicus GLO-30)'},
-      granite:{type:'raster',tiles:['granite://{z}/{x}/{y}'],tileSize:512,minzoom:11,maxzoom:14,bounds:[-73.125,-49.305,-73.015,-49.25]},
+      granite:{type:'raster',tiles:['granite://{z}/{x}/{y}'],tileSize:512,minzoom:11,maxzoom:14,bounds:[-73.125,-49.305,-73.015,-49.25],
+                attribution:'Hielo de las agujas: Copernicus Sentinel-2 (2025)'},
       ...(contourUrl ? {contours:{type:'vector',tiles:[contourUrl],maxzoom:15}} : {}),
       routes:{type:'geojson',data:ROUTES,attribution:'Senderos © OpenStreetMap'}
     },

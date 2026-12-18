@@ -74,7 +74,25 @@ def smoothstep(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+def load_ice():
+    """Where there is ice or snow, from Sentinel-2 (22/03/2025, end of summer, 2 % cloud; Copernicus open data).
+    tools/data/s2_agujas_20250322.npz holds NDSI = (green - SWIR) / (green + SWIR) and the green band on the
+    10 m UTM 18S grid. Returns a function lon, lat -> 0..1 (1 = ice)."""
+    from pyproj import Transformer
+    from PIL import ImageFilter
+    d = np.load(ROOT / 'tools' / 'data' / 's2_agujas_20250322.npz')
+    ice = smoothstep(0.25, 0.5, d['ndsi']) * smoothstep(500, 1300, d['green'].astype(np.float64))
+    ice = np.asarray(Image.fromarray((ice * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))) / 255.0
+    a, b, c, dd, e, f = d['transform']
+    tf = Transformer.from_crs('EPSG:4326', str(d['crs']), always_xy=True)
+    def at(lon, lat):
+        X, Y = tf.transform(np.broadcast_to(lon, (T, T)), np.broadcast_to(lat, (T, T)))
+        return bilinear(ice, (X - c) / a - .5, (Y - f) / e - .5)
+    return at
+
+
 def main():
+    ice_at = load_ice()
     photo = Image.open(ROOT / 'img' / 'glaciar-agujas.webp').convert('RGB')
     warm = np.asarray(photo.crop((1310, 60, 1580, 690))).astype(np.float64)     # warm golden granite wall
     rime = np.asarray(photo.crop((560, 300, 860, 640))).astype(np.float64)      # rime-plastered granite
@@ -134,6 +152,15 @@ def main():
                 az, el = math.radians(315), math.radians(38)
                 lam = (nx * math.sin(az) * math.cos(el) + ny * math.cos(az) * math.cos(el) + nz * math.sin(el)) / nl
                 col *= (0.78 + 0.42 * np.clip(lam, 0, 1))[..., None]
+                # hanging glaciers and snowfields: where the satellite sees ice, paint ice instead of granite.
+                # Sheer walls (over ~60 deg) stay rock: ice does not hold there and the satellite barely sees them.
+                # the Torre group (west) carries big hanging glaciers on steeper faces than the Fitz group
+                tw = smoothstep(-73.075, -73.09, lon)
+                icew = ice_at(lon, lat) * (1 - np.clip((slope - (50 + 9 * tw)) / (13 + 2 * tw), 0, 1))
+                band = bilinear(low, (xm / 40) % 63, (h * EXAG / 14) % 63)          # serac bands across the slope
+                icec = np.array([226.0, 236, 246]) * (0.9 + 0.12 * band)[..., None]
+                icec = icec * (0.8 + 0.3 * np.clip(lam, 0, 1))[..., None] + np.array([-14.0, -4, 10]) * (1 - np.clip(lam, 0, 1))[..., None]
+                col = col * (1 - icew[..., None]) + icec * icew[..., None]
                 alpha = smoothstep(36, 54, slope) * 0.97
                 if alpha.max() < 0.02:
                     continue
