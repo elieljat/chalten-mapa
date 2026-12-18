@@ -610,23 +610,36 @@ const reveal = () => { if (shown) return; shown = true; const l = $('#loading');
 map.once('idle', reveal); setTimeout(reveal, 9000);
 setTimeout(() => $('#hint').style.opacity = 0, 9000);
 
-// ---------- cupones (modo maqueta: el cupón vive en el celular; el servidor se conecta después) ----------
+// ---------- cupones: los emite el servidor (Supabase, proyecto chalten-guia) y quedan guardados en el celular ----------
 // Same flow as BariOff's individual benefit: the tourist takes the coupon, shows a QR, the business validates it
 // and marks it used. The date of a trip is arranged directly with the provider: the coupon does not book.
-const CKEY = 'chalten-cupones', DAYS = 30;
-const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0/O/I/1, as in BariOff
-const loadC = () => { try { return JSON.parse(localStorage.getItem(CKEY)) || []; } catch { return []; } };
+const CKEY = 'chalten-cupones2', DAYS = 30;
+// Public key: it only lets the page call the coupon functions; the tables themselves are closed.
+const SUPA = 'https://ynnwzvgarluivcbpjcaa.supabase.co/rest/v1/rpc/', SUPA_KEY = 'sb_publishable_1zxF4Zfjr4xPcuE1gZx4zg_Zalzw-L6';
+async function rpc(fn, body) {
+  const r = await fetch(SUPA + fn, {method:'POST', headers:{apikey:SUPA_KEY, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(j?.message || 'HTTP ' + r.status);
+  return j;
+}
+const loadC = () => { try { return (JSON.parse(localStorage.getItem(CKEY)) || []).filter(c => c.token); } catch { return []; } };
 const saveC = cs => { try { localStorage.setItem(CKEY, JSON.stringify(cs)); } catch {} };
 const ownerOf = id => G.places.find(p => p.id === id) || (G.providers[id] && {id, ...G.providers[id], provider:true});
 const dealText = d => `${d.pct}% ${EN ? d.en : d.es}`;
 const cState = c => c.used ? 'used' : (Date.now() > c.expires ? 'exp' : 'ok');
-const activeFor = id => loadC().find(c => c.id === id && cState(c) === 'ok');
-function newCode() {
-  const r = crypto.getRandomValues(new Uint8Array(6));
-  return 'CHT-' + [...r].map(b => ALPHA[b % ALPHA.length]).join('');
+// ask the server whether the business already used it (only with signal; offline the saved state stays)
+async function syncC() {
+  if (!navigator.onLine) return false;
+  const cs = loadC(); let changed = false;
+  await Promise.all(cs.filter(c => !c.used).map(async c => {
+    try { const [s] = await rpc('estado_cupon', {p_token:c.token}); if (s?.usado) { c.used = Date.parse(s.usado); changed = true; } } catch {}
+  }));
+  if (changed) { saveC(cs); refreshCBtn(); }
+  return changed;
 }
-const b64u = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const qrUrl = c => new URL('validar.html', location.href).href.split('?')[0] + '#c=' + b64u({c:c.code, i:c.id, n:c.name, w:c.who, p:c.pct, d:c.what, e:c.expires, t:c.created});
+const activeFor = id => loadC().find(c => c.id === id && cState(c) === 'ok');
+// the QR only carries the code: the business looks the rest up on the server
+const qrUrl = c => new URL('validar.html', location.href).href.split('?')[0] + '#k=' + c.code;
 function qrSvg(text) {
   if (!window.qrcode) return '';
   const q = qrcode(0, 'M'); q.addData(text); q.make();
@@ -653,19 +666,32 @@ function couponForm(id) {
       <input id="cwho" name="who" required maxlength="40" autocomplete="name" value="${esc(who)}" placeholder="${L('Nombre y apellido', 'Full name')}">
       <div class="btns" style="margin-top:14px"><button class="btn" type="submit">${L('Generar cupón', 'Create coupon')}</button></div>
     </form>
-    <div class="note">${L(`Vale por ${DAYS} días y se usa una vez. Queda guardado en este celular, también sin señal.`, `Valid for ${DAYS} days, single use. It stays saved on this phone, even without signal.`)}
+    <p class="note" id="cerr" role="alert" style="color:#ffb08a"></p>
+    <div class="note">${L(`Vale por ${DAYS} días y se usa una vez. Para sacarlo hace falta señal; después queda guardado en este celular y se ve sin señal.`, `Valid for ${DAYS} days, single use. You need signal to get it; after that it stays saved on this phone and works without signal.`)}
       ${L('Comercios y descuentos de ejemplo: todavía no hay comercios adheridos.', 'Sample businesses and discounts: no business has joined yet.')}</div>`);
-  $('#cform').onsubmit = e => {
+  $('#cform').onsubmit = async e => {
     e.preventDefault();
     const w = $('#cwho').value.trim(); if (!w) return;
     try { localStorage.setItem('chalten-nombre', w); } catch {}
-    const now = Date.now();
-    const c = {code:newCode(), id, name:o.name, who:w, pct:d.pct, what:EN ? d.en : d.es, created:now, expires:now + DAYS * 864e5, used:false, demo:true};
-    saveC([c, ...loadC()]); refreshCBtn(); showCoupon(c.code);
+    const btn = e.target.querySelector('button'), err = $('#cerr');
+    if (!navigator.onLine) { err.textContent = L('Sin señal no se puede sacar el cupón. Probá cuando tengas conexión.', 'You need signal to get the coupon. Try again when you are connected.'); return; }
+    btn.disabled = true; btn.textContent = L('Generando…', 'Creating…'); err.textContent = '';
+    try {
+      const [r] = await rpc('emitir_cupon', {p_comercio:id, p_titular:w, p_idioma:LANG});
+      const c = {code:r.codigo, token:r.token, id, name:r.comercio, who:w, pct:r.pct, what:r.detalle,
+                 created:Date.now(), expires:Date.parse(r.vence), used:false};
+      saveC([c, ...loadC()]); refreshCBtn(); showCoupon(c.code);
+    } catch (x) {
+      btn.disabled = false; btn.textContent = L('Generar cupón', 'Create coupon');
+      err.textContent = /COMERCIO_NO_EXISTE/.test(x.message)
+        ? L('Este comercio todavía no da cupones.', 'This business does not offer coupons yet.')
+        : L('No se pudo generar el cupón. Revisá la conexión y probá de nuevo.', 'The coupon could not be created. Check your connection and try again.');
+    }
   };
 }
-function showCoupon(code) {
+function showCoupon(code, synced) {
   const c = loadC().find(x => x.code === code); if (!c) return;
+  if (!synced) syncC().then(ch => ch && content.querySelector('.coupon .code')?.textContent === code && showCoupon(code, true));
   const st = cState(c), fmt = t => new Date(t).toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
   const o = ownerOf(c.id);
   openSheet(`
@@ -685,10 +711,11 @@ function showCoupon(code) {
     ${o?.provider ? `<p style="font-size:14px">${L('La fecha la coordinás directo con el guía: el cupón no reserva lugar.', 'Arrange the date directly with the guide: the coupon does not reserve a place.')}</p>` : ''}
     <div class="btns">${o && !o.provider ? `<button class="btn ghost" data-place="${esc(c.id)}">${L('Ver el comercio', 'View the business')}</button>` : ''}
       <button class="btn ghost" data-mine="1">${L('Mis cupones', 'My coupons')}</button></div>
-    <div class="note">${L('Cupón de ejemplo: la maqueta todavía no está conectada a los comercios.', 'Sample coupon: the prototype is not yet connected to the businesses.')}</div>`);
+    <div class="note">${L('Comercio de ejemplo: todavía no hay comercios adheridos.', 'Sample business: no business has joined yet.')}</div>`);
 }
-function myCoupons() {
+function myCoupons(synced) {
   const cs = loadC();
+  if (!synced) syncC().then(ch => ch && content.querySelector('.clist') && myCoupons(true));
   openSheet(`
     <div style="height:8px"></div>
     <div class="eyebrow" style="--c:var(--sun)"><i></i>${L('Guardados en este celular', 'Saved on this phone')}</div>
@@ -703,7 +730,7 @@ function refreshCBtn() {
   cbtn.textContent = `${L('Cupones', 'Coupons')} ${n}`;
   cbtn.setAttribute('aria-label', L(`Mis cupones: ${n} activos`, `My coupons: ${n} active`));
 }
-cbtn.onclick = myCoupons;
+cbtn.onclick = () => myCoupons();
 refreshCBtn();
 content.addEventListener('click', e => {
   const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place]'); if (!b) return;
