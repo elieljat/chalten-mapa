@@ -613,13 +613,31 @@ map.on('mouseenter', 'r-hit', () => map.getCanvas().style.cursor = 'pointer');
 map.on('mouseleave', 'r-hit', () => map.getCanvas().style.cursor = '');
 map.on('click', e => { if (!map.queryRenderedFeatures(e.point, {layers:['r-hit']}).length && current) closeSheet(); });
 
+// The relief starts flat and the mountains rise once the tiles are in: changing the height of the
+// terrain already loaded is smooth, unlike waiting for each tile to pop in at its final height.
+const EXAG = 1.15, HILL = 0.35, RISE_MS = 3200;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 map.on('load', () => {
-  map.setTerrain({source:'dem', exaggeration:1.15});
+  map.setTerrain({source:'dem', exaggeration: still ? EXAG : 0.001});
+  if (!still) map.setPaintProperty('hill', 'hillshade-exaggeration', 0);
   document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   setFar();
 });
+function rise() {
+  if (still || !map.terrain) return;
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / RISE_MS);
+    const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // ease in and out
+    map.terrain.exaggeration = Math.max(0.001, EXAG * e);
+    map.setPaintProperty('hill', 'hillshade-exaggeration', HILL * e);
+    map.fire('terrain');   // keeps the pins and the camera on the rising ground
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 let shown = false;
-const reveal = () => { if (shown) return; shown = true; const l = $('#loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 700); };
+const reveal = () => { if (shown) return; shown = true; const l = $('#loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 700); setTimeout(rise, 350); };
 map.once('idle', reveal); setTimeout(reveal, 9000);
 setTimeout(() => $('#hint').style.opacity = 0, 9000);
 
