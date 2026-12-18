@@ -149,8 +149,12 @@ p{margin:0 0 12px;color:#d9dfe0}
   border-radius:99px;padding:9px 16px;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
 body.sheet #hint{opacity:0}
 #loading{position:fixed;inset:0;z-index:9;background:var(--ink);display:grid;place-items:center;transition:opacity .6s}
-#loading b{font:400 34px 'Instrument Serif',serif}
+#loading b{display:block;text-align:center;font:400 34px 'Instrument Serif',serif}
 #loading small{display:block;text-align:center;color:var(--mute);font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin-top:6px}
+#lbar{display:block;width:200px;height:80px;margin:0 auto 14px}
+#lfill{transform-box:view-box;transform-origin:50% 100%;transform:scaleY(.03);animation:lstart 2.5s ease-out forwards;transition:transform .5s ease-out}
+@keyframes lstart{to{transform:scaleY(.12)}}   /* moves while the map library downloads, before any script runs */
+@media(prefers-reduced-motion:reduce){#lfill{transition:none}}
 
 @media(min-width:820px){
   #top{right:auto;width:auto;background:none;padding:14px 16px}
@@ -220,7 +224,14 @@ body.sheet #view{opacity:0;pointer-events:none}
   <div class="in" id="content"></div>
 </aside>
 
-<div id="loading"><div><b>El Chaltén</b><small>Cargando el mapa</small></div></div>
+<div id="loading"><div>
+  <svg id="lbar" viewBox="0 0 200 80" role="progressbar" aria-label="Cargando el mapa">
+    <defs><clipPath id="lclip"><path d="M0 80 L22 69 L32 70 L42 60 L46 62 L51 45 L54 53 L58 41 L61 51 L66.5 24 L70.5 44 L75 41 L79.5 17 L83 9 L88 5.5 L94 6 L98.5 9 L101 15 L103.5 25 L107 33 L111 29 L114.5 39 L118 36 L123 47 L128 43 L136 55 L148 61 L168 67 L200 80 Z"/></clipPath>
+      <linearGradient id="lgrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a3d"/><stop offset=".55" stop-color="#ffb08a"/><stop offset="1" stop-color="#f3efe8"/></linearGradient></defs>
+    <path d="M0 80 L22 69 L32 70 L42 60 L46 62 L51 45 L54 53 L58 41 L61 51 L66.5 24 L70.5 44 L75 41 L79.5 17 L83 9 L88 5.5 L94 6 L98.5 9 L101 15 L103.5 25 L107 33 L111 29 L114.5 39 L118 36 L123 47 L128 43 L136 55 L148 61 L168 67 L200 80 Z" fill="rgba(243,239,232,.06)" stroke="rgba(243,239,232,.4)" stroke-width="1" stroke-linejoin="round"/>
+    <g clip-path="url(#lclip)"><rect id="lfill" width="200" height="80" fill="url(#lgrad)"/></g>
+  </svg>
+  <b>El Chaltén</b><small>Cargando el mapa</small></div></div>
 
 <script src="data.js"></script>
 <script src="data-en.js"></script>
@@ -256,7 +267,7 @@ if (EN && window.GUIA_EN) {   // lay the English text over the Spanish data (arr
     ['#rotL', 'aria-label', 'Rotate the map left'], ['#rotR', 'aria-label', 'Rotate the map right'],
     ['#offline', 'aria-label', 'Save the map for use without signal'], ['#wx', 'aria-label', 'Weather for the next days'], ['#wx', 'title', 'Weather'], ['#offline', 'title', 'Save for use without signal'],
     ['#hint', 'text', 'Tap a route or a pin to see its details'], ['#close', 'aria-label', 'Close'],
-    ['#loading small', 'text', 'Loading the map']]) {
+    ['#loading small', 'text', 'Loading the map'], ['#lbar', 'aria-label', 'Loading the map']]) {
     const el = document.querySelector(sel); if (!el) continue;
     attr === 'text' ? el.textContent = txt : el.setAttribute(attr, txt);
   }
@@ -636,8 +647,30 @@ function rise() {
   };
   requestAnimationFrame(step);
 }
+// loading bar: follows the map tiles that have arrived out of those asked for, and creeps forward a little
+// on its own so it never looks stuck; it only reaches the end when the map is ready
+const tiles = new Map();
+const tkey = e => e.sourceId + '/' + e.tile.tileID.key;
+map.on('dataloading', e => { if (e.tile && !tiles.has(tkey(e))) tiles.set(tkey(e), false); });
+map.on('data', e => { if (e.tile) tiles.set(tkey(e), true); });
+map.on('error', e => { if (e.tile) tiles.set(tkey(e), true); });
+map.on('dataabort', e => { if (e.tile) tiles.delete(tkey(e)); });
+let prog = .12;
+const bar = $('#lfill');
+const tickBar = setInterval(() => {
+  const n = tiles.size, ok = [...tiles.values()].filter(Boolean).length;
+  const target = n ? .12 + .8 * ok / n : .12;
+  prog = Math.min(.95, Math.max(prog + .004, target));
+  bar.style.animation = 'none'; bar.style.transform = `scaleY(${prog})`;
+  $('#lbar').setAttribute('aria-valuenow', Math.round(prog * 100));
+}, 200);
 let shown = false;
-const reveal = () => { if (shown) return; shown = true; const l = $('#loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 700); setTimeout(rise, 350); };
+const reveal = () => {
+  if (shown) return; shown = true; clearInterval(tickBar);
+  bar.style.animation = 'none'; bar.style.transform = 'scaleY(1)';
+  const l = $('#loading');
+  setTimeout(() => { l.style.opacity = 0; setTimeout(() => l.remove(), 700); setTimeout(rise, 350); }, 450);
+};
 map.once('idle', reveal); setTimeout(reveal, 9000);
 setTimeout(() => $('#hint').style.opacity = 0, 9000);
 
