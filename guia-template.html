@@ -635,7 +635,8 @@ map.on('load', () => {
   setFar();
 });
 function rise() {
-  if (still || !map.terrain) return;
+  if (!map.terrain) { map.once('load', () => setTimeout(rise, 350)); return; }   // slow connection: the map is not ready yet
+  if (still) return;
   const t0 = performance.now();
   const step = now => {
     const k = Math.min(1, (now - t0) / RISE_MS);
@@ -684,7 +685,8 @@ function endLoading() {
   const l = $('#loading');
   setTimeout(() => { l.style.opacity = 0; setTimeout(() => l.remove(), 700); setTimeout(rise, 350); }, 250);
 }
-map.once('idle', reveal); setTimeout(reveal, 9000);
+// slow connections: wait for the map itself, so the loading screen never opens onto a black screen
+map.once('idle', reveal); map.once('load', () => setTimeout(reveal, 9000)); setTimeout(reveal, 40000);
 setTimeout(() => $('#hint').style.opacity = 0, 9000);
 
 // ---------- clima: texto simple, se abre con el botón; el último pronóstico queda guardado para ver sin señal ----------
