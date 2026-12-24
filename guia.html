@@ -180,8 +180,17 @@ p{margin:0 0 12px;color:#d9dfe0}
   .coupon .paper svg{width:100%;height:100%;display:block}
 }
 .cform label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
-.cform input{width:100%;min-height:46px;border-radius:10px;border:1px solid rgba(243,239,232,.3);background:var(--ink3);color:var(--paper);font:inherit;font-size:16px;padding:10px 12px}
-.cform input:focus{outline:2px solid var(--sun);outline-offset:1px}
+.cform input,.cform select{width:100%;min-height:46px;border-radius:10px;border:1px solid rgba(243,239,232,.3);background:var(--ink3);color:var(--paper);font:inherit;font-size:16px;padding:10px 12px}
+.cform input:focus,.cform select:focus{outline:2px solid var(--sun);outline-offset:1px}
+.cform input[type=date]{color-scheme:dark;-webkit-appearance:none;appearance:none}
+.cform .pair{display:grid;grid-template-columns:3fr 2fr;gap:10px;align-items:end}
+@media(max-width:350px){.cform .pair{grid-template-columns:1fr;gap:0}}
+.num{display:grid;grid-template-columns:44px 1fr 44px;gap:4px}
+.num button{min-height:46px;border-radius:10px;border:1px solid rgba(243,239,232,.3);background:transparent;font-size:20px;line-height:1;cursor:pointer}
+.num button:focus-visible{outline:2px solid var(--sun);outline-offset:1px}
+.cform .num input{text-align:center;padding:10px 2px;-moz-appearance:textfield;appearance:textfield}
+.num input::-webkit-inner-spin-button{-webkit-appearance:none}
+.msg{background:#123c31;border:1px solid rgba(143,227,168,.25);border-radius:14px 14px 4px 14px;padding:12px 14px;margin:6px 0 14px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .clist{display:grid;gap:8px}
 .clist button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--ink3);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
 .clist button small{display:block;color:var(--mute);font-size:12px}
@@ -663,7 +672,7 @@ const provList = (ids, key) => ids.map(pid => {
       <div class="price">${L('desde', 'from')}<strong>${esc(p.prices[key])}</strong>${L('por persona', 'per person')}</div></div>
       <p>${esc(p.blurb)}</p>
       ${dealBox(pid)}
-      <div class="btns"><a class="btn${G.deals[pid] ? ' ghost' : ''}" href="${sample(pid)}#contacto">${L('Contactar', 'Contact')}</a><a class="btn ghost" href="${sample(pid)}">${L('Ver web', 'Website')}</a></div>
+      <div class="btns"><button class="btn" data-ask="${esc(pid)}" data-trip="${esc(key)}">${L('Consultar fecha', 'Ask for a date')}</button><a class="btn ghost" href="${sample(pid)}">${L('Ver web', 'Website')}</a></div>
     </div>`;
   }).join('');
 function sheetFor(id, r, provs, extra) {
@@ -919,6 +928,13 @@ function dealBox(id) {
     <div class="txt"><strong>${esc(dealText(d))}</strong><small>${L('Cupón gratis', 'Free coupon')} · ${id === 'muestra' ? L('Muestra', 'Preview') : L('Ejemplo', 'Sample')}</small></div>
     <button class="btn" data-coupon="${esc(id)}">${have ? L('Ver cupón', 'View coupon') : L('Sacar cupón', 'Get coupon')}</button></div>`;
 }
+async function issueC(id, who) {
+  const [r] = await rpc('emitir_cupon', {p_comercio:id, p_titular:who, p_idioma:LANG});
+  const c = {code:r.codigo, token:r.token, id, name:r.comercio, who, pct:r.pct, what:r.detalle,
+             created:Date.now(), expires:Date.parse(r.vence), used:false};
+  saveC([c, ...loadC()]); refreshCBtn();
+  return c;
+}
 function couponForm(id) {
   const o = ownerOf(id), d = G.deals[id];
   let who = ''; try { who = localStorage.getItem('chalten-nombre') || ''; } catch {}
@@ -948,10 +964,7 @@ function couponForm(id) {
     if (!navigator.onLine) { err.textContent = L('Sin señal no se puede sacar el cupón. Probá cuando tengas conexión.', 'You need signal to get the coupon. Try again when you are connected.'); return; }
     btn.disabled = true; btn.textContent = L('Generando…', 'Creating…'); err.textContent = '';
     try {
-      const [r] = await rpc('emitir_cupon', {p_comercio:id, p_titular:w, p_idioma:LANG});
-      const c = {code:r.codigo, token:r.token, id, name:r.comercio, who:w, pct:r.pct, what:r.detalle,
-                 created:Date.now(), expires:Date.parse(r.vence), used:false};
-      saveC([c, ...loadC()]); refreshCBtn(); showCoupon(c.code);
+      showCoupon((await issueC(id, w)).code);
     } catch (x) {
       btn.disabled = false; btn.textContent = L('Generar cupón', 'Create coupon');
       err.textContent = /COMERCIO_NO_EXISTE/.test(x.message)
@@ -983,7 +996,7 @@ function showCoupon(code, synced) {
     </div>
     ${st === 'ok' ? `<div class="btns two">${place ? goBtn(place) : ''}<button class="btn ghost" data-print="1">${BI.print}${L('Imprimir', 'Print')}</button></div>` : ''}
     ${o?.provider ? `<p style="font-size:14px">${L('La fecha la coordinás directo con el guía: el cupón no reserva lugar.', 'Arrange the date directly with the guide: the coupon does not reserve a place.')}</p>` : ''}
-    <div class="btns">${o && !o.provider ? `<button class="btn ghost" data-place="${esc(c.id)}">${L('Ver el comercio', 'View the business')}</button>` : ''}
+    <div class="btns">${o?.provider && st === 'ok' ? `<button class="btn ghost" data-ask="${esc(c.id)}">${L('Consultar fecha', 'Ask for a date')}</button>` : ''}${o && !o.provider ? `<button class="btn ghost" data-place="${esc(c.id)}">${L('Ver el comercio', 'View the business')}</button>` : ''}
       <button class="btn ghost" data-mine="1">${L('Mis cupones', 'My coupons')}</button></div>
     <div class="note">${L('Comercio de ejemplo: todavía no hay comercios adheridos.', 'Sample business: no business has joined yet.')}</div>`);
 }
@@ -997,6 +1010,71 @@ function myCoupons(synced) {
     ${cs.length ? `<div class="clist">${cs.map(c => `<button data-show="${c.code}"><span><b>${esc(c.name)}</b><small>${c.code} · ${{ok:L('Activo', 'Active'), used:L('Usado', 'Used'), exp:L('Vencido', 'Expired')}[cState(c)]}</small></span><span class="pct">${c.pct}%</span></button>`).join('')}</div>`
       : `<p>${L('Todavía no sacaste cupones. Tocá un comercio o una salida en el mapa.', 'No coupons yet. Tap a business or a trip on the map.')}</p>`}`);
 }
+// ---------- consultar fecha: arma el mensaje de WhatsApp para el guía, con el cupón adentro ----------
+// It only asks: nobody here knows the availability, so nothing on screen may read as a booking.
+const tripOf = k => G.routes[k] || G.summits.find(s => s.id === k);
+function askForm(id, trip, was = {}) {
+  const o = G.providers[id], keys = Object.keys(o.prices).filter(tripOf), d = G.deals[id], have = activeFor(id);
+  if (!keys.includes(trip)) trip = keys[0];
+  let who = was.who || ''; try { who ||= localStorage.getItem('chalten-nombre') || ''; } catch {}
+  const today = new Date().toLocaleDateString('sv');   // yyyy-mm-dd, in the phone's own time
+  openSheet(`
+    <div style="height:8px"></div>
+    <div class="eyebrow" style="--c:var(--sun)"><i></i>${L('Consultar fecha', 'Ask for a date')}</div>
+    <h2>${esc(o.name)} <span class="tag">${L('Ejemplo', 'Sample')}</span></h2>
+    <p>${L('Te armamos el mensaje para mandarle por WhatsApp. El lugar te lo confirma el guía.', 'We write the WhatsApp message for you. The guide confirms whether there is a place.')}</p>
+    <form class="cform" id="aform">
+      <label for="atrip">${L('Salida', 'Trip')}</label>
+      <select id="atrip">${keys.map(k => `<option value="${esc(k)}"${k === trip ? ' selected' : ''}>${esc(tripOf(k).name)} · ${L('desde', 'from')} ${esc(o.prices[k])}</option>`).join('')}</select>
+      <div class="pair">
+        <div><label for="adate">${L('Fecha', 'Date')}</label><input id="adate" type="date" required min="${today}" value="${esc(was.date || '')}"></div>
+        <div><label for="anum">${L('Personas', 'People')}</label><div class="num"><button type="button" data-step="-1" aria-label="${L('Una persona menos', 'One person fewer')}">−</button><input id="anum" type="number" inputmode="numeric" required min="1" max="20" value="${was.n || 2}"><button type="button" data-step="1" aria-label="${L('Una persona más', 'One person more')}">+</button></div></div>
+      </div>
+      <label for="awho">${L('Tu nombre', 'Your name')}</label>
+      <input id="awho" required maxlength="40" autocomplete="name" value="${esc(who)}" placeholder="${L('Nombre y apellido', 'Full name')}">
+      <div class="btns" style="margin-top:16px"><button class="btn" type="submit">${L('Armar el mensaje', 'Write the message')}</button></div>
+    </form>
+    <p class="note" id="aerr" role="alert" style="color:#ffb08a"></p>
+    <div class="note">${d ? (have ? L(`Sumamos tu cupón ${have.code} al mensaje.`, `Your coupon ${have.code} goes in the message.`)
+        : L(`Al armarlo sacás también el cupón de ${dealText(d)} y va en el mensaje.`, `You also get the ${dealText(d)} coupon, included in the message.`)) + ' ' : ''}${L('Guía y precios de ejemplo.', 'Sample guide and prices.')}</div>`);
+  const num = $('#anum');
+  content.querySelectorAll('[data-step]').forEach(b => b.onclick = () => num.value = Math.min(20, Math.max(1, (parseInt(num.value) || 1) + +b.dataset.step)));
+  $('#aform').onsubmit = async e => {
+    e.preventDefault();
+    const q = {id, trip:$('#atrip').value, date:$('#adate').value, n:+num.value, who:$('#awho').value.trim()}; if (!q.who) return;
+    try { localStorage.setItem('chalten-nombre', q.who); } catch {}
+    let c = activeFor(id);
+    if (d && !c && navigator.onLine) {
+      const btn = e.target.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = L('Armando…', 'Writing…');
+      try { c = await issueC(id, q.who); } catch {}   // without a coupon the question still goes out
+      if (!btn.isConnected) return;
+    }
+    askReady(q, c, d && !c);
+  };
+}
+function askText(q, c) {
+  const day = loc => new Date(q.date + 'T12:00').toLocaleDateString(loc, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const t = tripOf(q.trip).name;
+  const es = `Hola, soy ${q.who}. Quiero consultar por ${t} el ${day('es-AR').replace(',', '')}, para ${q.n} ${q.n === 1 ? 'persona' : 'personas'}. ¿Hay lugar?`
+    + (c ? `\nTengo el cupón ${c.code} (${c.pct}% ${G.deals[q.id].es}).` : '') + '\nLos vi en la guía de El Chaltén.';
+  if (!EN) return es;
+  return `Hi, I'm ${q.who}. I'd like to ask about ${t} on ${day('en-US')}, for ${q.n} ${q.n === 1 ? 'person' : 'people'}. Is there space?`
+    + (c ? `\nI have coupon ${c.code} (${c.pct}% ${G.deals[q.id].en}).` : '') + `\nI found you on the El Chaltén guide.\n\n${es}`;   // the guide may only read Spanish
+}
+function askReady(q, c, noCoupon) {
+  const o = G.providers[q.id], text = askText(q, c);
+  openSheet(`
+    <div style="height:8px"></div>
+    <div class="eyebrow" style="--c:var(--sun)"><i></i>${L('Falta mandarlo', 'Not sent yet')}</div>
+    <h2>${L('Tu consulta está lista', 'Your message is ready')}</h2>
+    <p>${L(`Mandala por WhatsApp. Todavía no es una reserva: ${esc(o.name)} te confirma si hay lugar y cómo pagar.`, `Send it on WhatsApp. This is not a booking yet: ${esc(o.name)} will confirm whether there is space and how to pay.`)}</p>
+    <div class="msg" id="amsg">${esc(text)}</div>
+    ${noCoupon ? `<p style="font-size:14px;color:#ffb08a">${L('No se pudo sacar el cupón. Podés mandar la consulta igual y sacarlo después desde la ficha.', 'The coupon could not be created. You can still send the message and get the coupon later.')}</p>` : ''}
+    <div class="btns"><a class="btn" id="asend" href="https://wa.me/${o.wa || ''}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${BI.wa}${L('Abrir WhatsApp', 'Open WhatsApp')}</a></div>
+    <div class="btns">${c ? `<button class="btn ghost" data-show="${esc(c.code)}">${L('Ver cupón', 'View coupon')}</button>` : ''}<button class="btn ghost" id="aback">${L('Cambiar datos', 'Edit')}</button></div>
+    ${o.wa ? '' : `<div class="note">${L('Guía de ejemplo, sin número propio: WhatsApp te deja elegir a quién mandárselo, para probar.', 'Sample guide with no number of its own: WhatsApp lets you choose who to send it to, as a test.')}</div>`}`);
+  $('#aback').onclick = () => askForm(q.id, q.trip, q);
+}
 const cbtn = $('#mycoupons');
 function refreshCBtn() {
   const n = loadC().filter(c => cState(c) === 'ok').length;
@@ -1007,8 +1085,9 @@ function refreshCBtn() {
 cbtn.onclick = () => myCoupons();
 refreshCBtn();
 content.addEventListener('click', e => {
-  const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place],[data-wa],[data-share],[data-print]'); if (!b) return;
+  const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place],[data-wa],[data-share],[data-print],[data-ask]'); if (!b) return;
   if (b.dataset.coupon) { const a = activeFor(b.dataset.coupon); a ? showCoupon(a.code) : couponForm(b.dataset.coupon); }
+  else if (b.dataset.ask) askForm(b.dataset.ask, b.dataset.trip);
   else if (b.dataset.show) showCoupon(b.dataset.show);
   else if (b.dataset.mine) myCoupons();
   else if (b.dataset.print) window.print();
