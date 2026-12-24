@@ -8,6 +8,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <title>El Chaltén — guía del pueblo (maqueta)</title>
+<meta name="description" content="Senderos, dónde dormir, dónde comer y cupones de descuento, sobre el mapa 3D del Fitz Roy. Maqueta con comercios de ejemplo.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El Chaltén · Guía del pueblo">
+<meta property="og:title" content="El Chaltén en 3D: guía del pueblo">
+<meta property="og:description" content="Senderos, dónde dormir, dónde comer y cupones de descuento, sobre el mapa 3D del Fitz Roy.">
+<meta property="og:url" content="https://elieljat.github.io/chalten-mapa/guia.html">
+<meta property="og:image" content="https://elieljat.github.io/chalten-mapa/img/compartir.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
@@ -38,8 +47,17 @@ button{font:inherit;color:inherit}
   background:rgba(10,20,26,.82);border:1px solid var(--line);font-size:13px;font-weight:500;transition:background .2s,border-color .2s,opacity .2s}
 .chip i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
 .chip small{font-size:11px;color:var(--mute);font-weight:500}
-.chip[aria-pressed="false"]{opacity:.55}
-.chip[aria-pressed="false"] i{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.chip.dim{opacity:.6}
+.chip.dim i{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.chip[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.chip[aria-pressed="true"] small{color:#55646c}
+@media(max-width:819px){   /* phones: the six layers fit at once, nothing hidden to the side */
+  #chips{gap:4px}
+  .chip{flex:1 0 auto;flex-direction:column;justify-content:center;gap:5px;min-height:44px;padding:6px 5px;border-radius:12px;font-size:10.5px;line-height:1}
+  .chip small{display:none}
+  .chip i{width:8px;height:8px;box-shadow:none}
+}
+@media(max-width:350px){#chips{gap:3px}.chip{font-size:9.5px;padding:6px 2px}}
 .chip:focus-visible,.btn:focus-visible,.prov:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 
 /* markers */
@@ -57,13 +75,16 @@ body.far .cluster{display:flex}
   white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(0,0,0,.35);opacity:.92}
 .rlabel i{width:8px;height:3px;border-radius:2px;background:var(--c)}
 .rlabel.on{background:var(--paper);color:var(--ink)}
+.rlabel.mini{font-size:0;gap:0;padding:7px 6px}          /* no room for the name: just the colour of the route */
+.rlabel.mini i{width:12px;height:4px}
+.rlabel.off,.summit.off{visibility:hidden}
 .peak{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none;white-space:nowrap}
 .peak::after{content:"";display:block;width:1px;height:10px;margin:2px auto 0;background:rgba(255,255,255,.7)}
 
 .summit{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:6px;cursor:pointer}
 .summit i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#f8f9fa;border:1.5px solid #0a141a;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:transform .15s}
 .summit svg{width:11px;height:11px;fill:#0a141a}
-.summit span{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap}
+.summit span{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#fff;background:rgba(10,20,26,.78);padding:2px 6px;border-radius:99px;line-height:1.3;white-space:nowrap}
 .summit.on i{transform:scale(1.35);background:var(--sun)}
 /* sheet: bottom sheet on phones, side panel on desktop */
 #sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;max-height:56vh;max-height:56dvh;overflow:auto;overscroll-behavior:contain;
@@ -76,6 +97,10 @@ body.far .cluster{display:flex}
 #sheet .in{padding:0 18px}
 .hero{margin:0 -18px 14px;height:120px;background:center/cover no-repeat;position:relative}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,30,38,0) 40%,var(--ink2) 100%)}
+.hero.ph{background-size:cover;background-position:center 40%}
+.hero.ph::before{content:"";position:absolute;inset:0;background:var(--c);mix-blend-mode:multiply;opacity:.55}
+.hero.ph svg{position:absolute;z-index:1;left:50%;top:44%;width:46px;height:46px;transform:translate(-50%,-60%);stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hero.ph span{position:absolute;z-index:1;left:0;right:0;top:58%;text-align:center;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .eyebrow{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
 .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 h2{font:400 32px/1.05 'Instrument Serif',serif;margin:0 0 8px}
@@ -102,6 +127,10 @@ p{margin:0 0 12px;color:#d9dfe0}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{flex:1 1 auto;display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:10px;
   background:var(--sun);color:#1a0b03;font-weight:600;font-size:14px;text-decoration:none;border:0;cursor:pointer}
+.btn svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btns.two{display:grid;grid-template-columns:1fr 1fr}
+.btns.two .btn{padding:10px 8px}
+.btns+.btns{margin-top:8px}
 .btn.ghost{background:transparent;color:var(--paper);border:1px solid rgba(243,239,232,.3)}
 .note{font-size:12px;color:var(--mute);margin-top:16px}
 /* clima */
@@ -137,6 +166,19 @@ p{margin:0 0 12px;color:#d9dfe0}
 .coupon dd{margin:2px 0 0;font-size:14px;font-weight:600}
 .coupon .big{grid-column:1/-1}
 .coupon .big dd{font-size:17px}
+.coupon .paper{display:none}
+@media print{
+  @page{margin:14mm}
+  html,body{overflow:visible!important;height:auto!important;background:#fff!important}
+  body>*:not(#sheet){display:none!important}
+  #sheet{position:static!important;width:auto!important;max-height:none!important;overflow:visible!important;transform:none!important;background:#fff!important;border:0!important;box-shadow:none!important;padding:0!important}
+  #grab,#close,#sheet .btns,#sheet .note,#sheet .in>p{display:none!important}
+  .coupon{max-width:100mm;margin:0 auto!important;border:1px solid #0d1b2a;border-radius:4mm;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .coupon .qr{width:52mm}
+  .coupon .paper{display:flex;align-items:center;gap:5mm;text-align:left;margin:0 16px 16px;padding-top:14px;border-top:1px solid #e3e7ea;font-size:12px;line-height:1.4}
+  .coupon .paper div{flex:none;width:26mm;height:26mm}
+  .coupon .paper svg{width:100%;height:100%;display:block}
+}
 .cform label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
 .cform input{width:100%;min-height:46px;border-radius:10px;border:1px solid rgba(243,239,232,.3);background:var(--ink3);color:var(--paper);font:inherit;font-size:16px;padding:10px 12px}
 .cform input:focus{outline:2px solid var(--sun);outline-offset:1px}
@@ -182,7 +224,7 @@ body.sheet #view{opacity:0;pointer-events:none}
 #offline.done{color:#8fe3a8;border-color:rgba(143,227,168,.4)}
 #offline.busy svg{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
-#toast{position:fixed;z-index:5;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%);max-width:min(92vw,420px);width:max-content;
+#toast{position:fixed;z-index:6;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%);max-width:min(92vw,420px);width:max-content;
   background:rgba(10,20,26,.94);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.4;
   opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.on{opacity:1}
@@ -279,6 +321,22 @@ if (EN && window.GUIA_EN) {   // lay the English text over the Spanish data (arr
 
 const G = window.GUIA, STATS = __STATS__;
 G.deals ||= {};   // an old cached data.js may not have discounts yet
+// Private sample (#m=…): the business travels inside the link itself, made with muestra.html.
+// It is not in the public list nor on any server: only whoever has the link sees it.
+const HASH = new URLSearchParams(location.hash.slice(1));
+if (HASH.get('m')) try {
+  const m = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(HASH.get('m').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+  const t = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const [lat, lon] = (m.ll || []).map(Number);
+  if (t(m.n, 60) && ['dormir', 'comer', 'servicios'].includes(m.c) && lat > -49.55 && lat < -48.97 && lon > -73.3 && lon < -72.47) {
+    G.places.push({id:'muestra', cat:m.c, kind:t(m.k, 40) || G.cats[m.c].name, name:t(m.n, 60), lat, lon, addr:t(m.a, 80), hours:t(m.h, 80),
+      price:t(m.p, 80), desc:t(m.d, 300), wa:t(m.w, 20).replace(/\D/g, ''), photo:/^https:\/\/[^\s'"()<>\\]+$/.test(m.f) ? m.f : '', muestra:true});
+    const pct = Math.round(Number(m.o?.[0]));
+    if (pct > 0 && pct <= 100) G.deals.muestra = {pct, es:t(m.o[1], 60), en:t(m.o[1], 60)};
+  }
+} catch {}
+const LINKED = HASH.get('m') ? 'muestra' : HASH.get('l');   // #l=tirolesa: open the map straight on that business
+addEventListener('hashchange', () => { if (/^#[ml]=/.test(location.hash)) location.reload(); });
 const ROUTES = {type:'FeatureCollection', features:[
   ...__ROUTES__.features.map(f => ({...f, properties:{...f.properties, cat:'rutas'}})),
   ...__EXTRA__.features.map(f => ({...f, properties:{...f.properties, cat:f.properties.kind}}))]};
@@ -375,7 +433,7 @@ const NICE = -62;   // looking west-northwest: Fitz Roy and Cerro Torre side by 
 const rot = d => map.easeTo({bearing: map.getBearing() + d, duration:700});
 document.getElementById('rotL').onclick = () => rot(-45);
 document.getElementById('rotR').onclick = () => rot(45);
-document.getElementById('home').onclick = () => { closeSheet(); map.flyTo({...START, padding:{top:0,bottom:0,left:0,right:0}, duration:2200, essential:true}); };
+document.getElementById('home').onclick = () => { closeSheet(); fly(c => map.flyTo(c), {...START, padding:{top:0,bottom:0,left:0,right:0}, duration:2200, essential:true}); };
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'bottom-right');
 map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true}, trackUserLocation:true}), 'bottom-right');
 
@@ -391,20 +449,26 @@ for (const p of G.places) counts[p.cat] = (counts[p.cat] || 0) + 1;
 const chips = $('#chips');
 for (const [k, c] of Object.entries(G.cats)) {
   const b = document.createElement('button');
-  b.className = 'chip'; b.dataset.cat = k; b.setAttribute('aria-pressed', 'true'); b.style.setProperty('--c', c.color);
+  b.className = 'chip'; b.dataset.cat = k; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--c', c.color);
   b.innerHTML = `<i></i>${c.name} <small>${counts[k] || 0}</small>`;
   b.onclick = () => toggle(k);
   chips.append(b);
 }
+// tap a layer: only that one stays; tap it again: everything comes back
+let only = null;
 function toggle(k) {
-  state[k] = !state[k];
-  chips.querySelector(`[data-cat=${k}]`).setAttribute('aria-pressed', state[k]);
-  if (LINE_CATS.includes(k)) lineFilter();
-  document.querySelectorAll(`[data-layer=${k}]`).forEach(el => el.classList.toggle('hidden', !state[k]));
-  updateCluster();
-  // turning a town layer on from far away: go to the town
-  if (state[k] && TOWN.includes(k) && document.body.classList.contains('far')) goTown();
-  if (!state[k] && current && current.cat === k) closeSheet();
+  only = only === k ? null : k;
+  for (const c in state) {
+    state[c] = !only || c === only;
+    const b = chips.querySelector(`[data-cat=${c}]`);
+    b.setAttribute('aria-pressed', c === only); b.classList.toggle('dim', !state[c]);
+    document.querySelectorAll(`[data-layer=${c}]`).forEach(el => el.classList.toggle('hidden', !state[c]));
+  }
+  lineFilter(); updateCluster();
+  if (current && !state[current.cat]) closeSheet();
+  if (only && TOWN.includes(only)) goTown();
+  else if (only && !document.body.classList.contains('far')) $('#home').onclick();
+  tidySoon();
 }
 function lineFilter() {
   const on = ['in', ['get','cat'], ['literal', LINE_CATS.filter(c => state[c])]];
@@ -450,13 +514,27 @@ const TOWN_Z = 13.6;
 const setFar = () => document.body.classList.toggle('far', map.getZoom() < TOWN_Z);
 window._map = map;   // debug handle for camera checks
 map.on('zoom', setFar);
+// MapLibre 5.6 keeps the ground height of the starting point when it flies over terrain, so a flight from the
+// peaks to the town lands some 400 m too high and off centre. Bring that height down along the way.
+function fly(how, cam) {
+  map.stop();
+  const from = map.transform.elevation, t0 = performance.now(), ms = still ? 1 : cam.duration;
+  map.transformCameraUpdate = ({center}) => {
+    const k = still ? 1 : Math.min(1, (performance.now() - t0) / ms), ground = map.queryTerrainElevation(center);
+    return ground == null ? {} : {elevation: from + (ground - from) * k * k * (3 - 2 * k)};
+  };
+  map.once('moveend', () => { map.transformCameraUpdate = null; map._elevationFreeze = false; });
+  how(cam);
+}
+const ease = cam => fly(c => map.easeTo(c), cam);
 function goTown() {
   const ps = G.places.filter(p => state[p.cat] && p.id !== 'nafta');
   if (!ps.length) return;
   const b = ps.reduce((b, p) => b.extend([p.lon, p.lat]), new maplibregl.LngLatBounds([ps[0].lon, ps[0].lat], [ps[0].lon, ps[0].lat]));
   const p = pad(); p.top += 30; p.bottom += 30;
   const cam = map.cameraForBounds(b, {padding:p, pitch:45, bearing:NICE, maxZoom:16.2}) || {};
-  map.easeTo({...cam, zoom:Math.max(cam.zoom ?? 14.5, 14.2), pitch:45, bearing:NICE, duration:1800});
+  const c = b.getCenter(), z = Math.max(cam.zoom ?? 14.5, 14.2);
+  ease({center:c, zoom:z, pitch:45, bearing:NICE, padding:p, duration:1800});
 }
 
 // ---------- route labels + peaks ----------
@@ -483,6 +561,39 @@ for (const sm of G.summits) {
   addMarker(el, [sm.lon, sm.lat]);
 }
 
+// ---------- names that do not fit: overlapping or cut by the edge, they shrink to the colour of the route ----------
+const wide = {};
+function tidy() {
+  const boxes = [], hit = (a, m = 3) => boxes.some(b => a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m);
+  const rect = el => { const r = el.getBoundingClientRect(); return {l:r.left, r:r.right, t:r.top, b:r.bottom, w:r.width, h:r.height}; };
+  for (const sel of ['#brand', '#chips']) boxes.push(rect($(sel)));
+  if (!cluster.classList.contains('hidden') && document.body.classList.contains('far')) boxes.push(rect(cluster));
+  const order = [...G.summits].sort((a, b) => ['fitz', 'torre'].includes(b.id) - ['fitz', 'torre'].includes(a.id));
+  for (const sm of order) {
+    const el = spins[sm.id]; if (el.classList.contains('hidden')) continue;
+    const r = rect(el), box = {l:r.l + 5, r:r.r - 5, t:r.t + 5, b:r.b - 5};
+    const off = current?.id !== sm.id && hit(box, 0);
+    el.classList.toggle('off', off); if (!off) boxes.push(box);
+  }
+  const first = ['tres', 'torre', 'huemul', 'hielo', 'cuadrado', 'pliegue', 'solo'];
+  const ids = Object.keys(rlabels).sort((a, b) => (current?.id === b) - (current?.id === a) || first.indexOf(a) - first.indexOf(b));
+  for (const id of ids) {
+    const el = rlabels[id]; if (el.classList.contains('hidden')) continue;
+    const r = rect(el), mini = el.classList.contains('mini');
+    if (!mini && r.w) wide[id] = [r.w, r.h];
+    const [w, h] = wide[id] || [110, 24], x = (r.l + r.r) / 2, y = (r.t + r.b) / 2;   // anchored at the centre: it does not move when it shrinks
+    const box = (w, h) => ({l:x - w / 2, r:x + w / 2, t:y - h / 2, b:y + h / 2});
+    const full = box(w, h), small = box(26, 20);
+    const fits = full.l >= 4 && full.r <= innerWidth - 4 && !hit(full), dot = !fits && hit(small, 0);
+    el.classList.toggle('mini', !fits); el.classList.toggle('off', dot);
+    if (!dot) boxes.push(fits ? full : small);
+  }
+}
+let tidyT = 0;
+function tidySoon() { if (!tidyT) tidyT = setTimeout(() => { tidyT = 0; tidy(); }, 120); }
+map.on('move', tidySoon); map.on('terrain', tidySoon); map.on('idle', tidySoon); addEventListener('resize', tidySoon);
+for (const id in rlabels) { rlabels[id].title = G.routes[id].name; rlabels[id].setAttribute('aria-label', G.routes[id].name); }
+
 // ---------- sheet ----------
 const sheet = $('#sheet'), content = $('#content');
 let current = null;
@@ -490,7 +601,7 @@ const pad = () => mobile()
   ? {top:110, bottom: sheet.classList.contains('open') ? Math.min(sheet.offsetHeight, innerHeight * .56) + 10 : 40, left:20, right:20}
   : {top:120, bottom:60, left:60, right: sheet.classList.contains('open') ? 440 : 60};
 function openSheet(html) {
-  content.innerHTML = html;
+  content.innerHTML = html; toast.classList.remove('on');
   sheet.scrollTop = 0;
   sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
   document.body.classList.add('sheet');
@@ -523,6 +634,7 @@ function select(item) {
   if (item?.type === 'summit') { spins[item.id].classList.add('on'); map.setFilter('r-sel', ['==',['get','id'],item.line || '']); }
   if (item?.type === 'route') { rlabels[item.id].classList.add('on'); map.setFilter('r-sel', ['==',['get','id'],item.id]); }
   if (item?.type === 'place') pins[item.id].querySelector('.pin').classList.add('on');
+  tidySoon();
 }
 
 const sample = id => `web.html?id=${encodeURIComponent(id)}`;
@@ -592,30 +704,53 @@ function openSummit(sm) {
     ${provList(sm.providers, sm.id)}
     <div class="note">${L('Vías y niveles orientativos: el grado y la logística se confirman con el guía según la temporada. Guías y precios ficticios.', 'Routes and levels are a guide only: grade and logistics are confirmed with the guide for each season. Guides and prices are fictitious.')}</div>`);
   requestAnimationFrame(() => sm.approach ? fitRoute(sm.approach, 14) :
-    map.easeTo({center:[sm.lon, sm.lat], zoom:13.2, pitch:62, bearing:NICE, padding:pad(), duration:1600}));
+    ease({center:[sm.lon, sm.lat], zoom:13.2, pitch:62, bearing:NICE, padding:pad(), duration:1600}));
 }
 function fitRoute(id, maxZoom = 13.6) {
   const c = ROUTES.features.find(f => f.properties.id === id).geometry.coordinates;
   const b = c.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(c[0], c[0]));
   const p = pad(); if (maxZoom > 13.6) p.top += 70;   // summits: leave room for the peak above the line
-  map.fitBounds(b, {padding:p, pitch: mobile() ? 45 : 52, bearing: NICE, duration:1600, maxZoom});
+  fly(c => map.fitBounds(b, c), {padding:p, pitch: mobile() ? 45 : 52, bearing: NICE, duration:1600, maxZoom});
 }
 
+const BI = {
+  go:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  wa:'<svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8.5 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg>',
+  share:'<svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 4l4 3.5M6 11v8h12v-8"/></svg>',
+  print:'<svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg>'
+};
+// Google Maps opens with the route from wherever the person is
+const mapsUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
+const goBtn = (p, cls = '') => `<a class="btn${cls}" href="${mapsUrl(p)}" target="_blank" rel="noopener">${BI.go}${L('Cómo llegar', 'Directions')}</a>`;
 function openPlace(p) {
   select({type:'place', id:p.id, cat:p.cat});
   const c = G.cats[p.cat];
   const facts = [[L('Dirección', 'Address'), p.addr], [L('Horario', 'Hours'), p.hours], [L('Precios', 'Prices'), p.price]].filter(f => f[1]).map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('');
-  const dir = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
+  const hero = p.photo ? `<div class="hero" style="background-image:url('${p.photo}')"></div>`
+    : p.generic ? '<div style="height:8px"></div>'
+    : `<div class="hero ph" style="--c:${c.color};background-image:url('img/fitz-alba-s.webp')"><svg viewBox="0 0 24 24">${iconFor(p)}</svg><span>${L('Acá va la foto del local', 'Photo of the business goes here')}</span></div>`;
+  const wa = p.wa ? `<a class="btn ghost" href="https://wa.me/${p.wa}?text=${encodeURIComponent(L(`Hola, vi ${p.name} en la guía de El Chaltén.`, `Hi, I found ${p.name} on the El Chaltén guide.`))}" target="_blank" rel="noopener">${BI.wa}WhatsApp</a>`
+    : `<button class="btn ghost" data-wa="1">${BI.wa}WhatsApp</button>`;
   openSheet(`
-    <div style="height:8px"></div>
+    ${hero}
     <div class="eyebrow" style="--c:${c.color}"><i></i>${esc(c.name)} · ${esc(p.kind)}</div>
-    <h2>${esc(p.name)} <span class="tag">${L('Ejemplo', 'Sample')}</span></h2>
-    <p>${esc(p.desc)}</p>
+    <h2>${esc(p.name)} <span class="tag">${p.muestra ? L('Muestra', 'Preview') : L('Ejemplo', 'Sample')}</span></h2>
+    ${p.desc ? `<p>${esc(p.desc)}</p>` : ''}
     ${dealBox(p.id)}
+    <div class="btns${p.generic ? '' : ' two'}">${goBtn(p, G.deals[p.id] ? ' ghost' : '')}${p.generic ? '' : wa}</div>
     <ul class="facts">${facts}</ul>
-    <div class="btns"><a class="btn${G.deals[p.id] ? ' ghost' : ''}" href="${sample(p.id)}">${L('Ver web', 'Website')}</a><a class="btn ghost" href="${dir}" target="_blank" rel="noopener">${L('Cómo llegar', 'Directions')}</a></div>
-    <div class="note">${p.generic ? L('Servicio de referencia con ubicación aproximada: no es un dato oficial.', 'Reference service with an approximate location: not official information.') : L('Negocio ficticio, creado para mostrar cómo se vería la guía.', 'Fictitious business, created to show how the guide would look.')}</div>`);
-  requestAnimationFrame(() => map.easeTo({center:[p.lon, p.lat], zoom:Math.max(map.getZoom(), 15.6), pitch:50, padding:pad(), duration:1000}));
+    ${p.generic ? '' : `<div class="btns">${p.muestra ? '' : `<a class="btn ghost" href="${sample(p.id)}">${L('Ver web', 'Website')}</a>`}<button class="btn ghost" data-share="${esc(p.id)}">${BI.share}${L('Compartir', 'Share')}</button></div>`}
+    <div class="note">${p.muestra ? L('Muestra privada: solo la ve quien tiene este link. El comercio todavía no forma parte de la guía.', 'Private preview: only people with this link can see it. The business is not part of the guide yet.')
+      : p.generic ? L('Servicio de referencia con ubicación aproximada: no es un dato oficial.', 'Reference service with an approximate location: not official information.') : L('Negocio ficticio, creado para mostrar cómo se vería la guía.', 'Fictitious business, created to show how the guide would look.')}</div>`);
+  requestAnimationFrame(() => { const far = map.getZoom() < TOWN_Z, zoom = Math.max(map.getZoom(), far ? 16.2 : 15.6);
+    ease({center:[p.lon, p.lat], zoom, pitch:50, padding:pad(), duration:far ? 3000 : 1000}); });
+}
+async function sharePlace(p) {
+  const url = p.muestra ? location.href : new URL(`l/${p.id}/`, location.href.split(/[?#]/)[0]).href;
+  try {
+    if (navigator.share && mobile()) return await navigator.share({title:p.name, url});
+    await navigator.clipboard.writeText(url); say(L('Link copiado.', 'Link copied.'), 2500);
+  } catch (x) { if (x.name !== 'AbortError') say(`<span style="user-select:all;overflow-wrap:anywhere">${esc(url)}</span>`, 12000); }
 }
 
 // tap on the map: routes via the wide invisible hit line
@@ -634,9 +769,10 @@ map.on('load', () => {
   document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   setFar();
 });
+function openLinked() { const p = LINKED && G.places.find(p => p.id === LINKED); if (p && !current) openPlace(p); }
 function rise() {
   if (!map.terrain) { map.once('load', () => setTimeout(rise, 350)); return; }   // slow connection: the map is not ready yet
-  if (still) return;
+  if (still) return openLinked();
   const t0 = performance.now();
   const step = now => {
     const k = Math.min(1, (now - t0) / RISE_MS);
@@ -644,7 +780,7 @@ function rise() {
     map.terrain.exaggeration = Math.max(0.001, EXAG * e);
     map.setPaintProperty('hill', 'hillshade-exaggeration', HILL * e);
     map.fire('terrain');   // keeps the pins and the camera on the rising ground
-    if (k < 1) requestAnimationFrame(step);
+    if (k < 1) requestAnimationFrame(step); else openLinked();
   };
   requestAnimationFrame(step);
 }
@@ -754,6 +890,7 @@ async function rpc(fn, body) {
 }
 const loadC = () => { try { return (JSON.parse(localStorage.getItem(CKEY)) || []).filter(c => c.token); } catch { return []; } };
 const saveC = cs => { try { localStorage.setItem(CKEY, JSON.stringify(cs)); } catch {} };
+let demoC = null;   // coupon of a private sample: only on screen, it does not exist on the server
 const ownerOf = id => G.places.find(p => p.id === id) || (G.providers[id] && {id, ...G.providers[id], provider:true});
 const dealText = d => `${d.pct}% ${EN ? d.en : d.es}`;
 const cState = c => c.used ? 'used' : (Date.now() > c.expires ? 'exp' : 'ok');
@@ -779,7 +916,7 @@ function dealBox(id) {
   const d = G.deals[id]; if (!d) return '';
   const have = activeFor(id);
   return `<div class="deal"><span class="pct">${d.pct}%</span>
-    <div class="txt"><strong>${esc(dealText(d))}</strong><small>${L('Cupón gratis', 'Free coupon')} · ${L('Ejemplo', 'Sample')}</small></div>
+    <div class="txt"><strong>${esc(dealText(d))}</strong><small>${L('Cupón gratis', 'Free coupon')} · ${id === 'muestra' ? L('Muestra', 'Preview') : L('Ejemplo', 'Sample')}</small></div>
     <button class="btn" data-coupon="${esc(id)}">${have ? L('Ver cupón', 'View coupon') : L('Sacar cupón', 'Get coupon')}</button></div>`;
 }
 function couponForm(id) {
@@ -803,6 +940,10 @@ function couponForm(id) {
     e.preventDefault();
     const w = $('#cwho').value.trim(); if (!w) return;
     try { localStorage.setItem('chalten-nombre', w); } catch {}
+    if (o.muestra) {
+      demoC = {code:'CHT-MUESTRA', id, name:o.name, who:w, pct:d.pct, what:d.es, expires:Date.now() + DAYS * 864e5, used:false};
+      return showCoupon(demoC.code);
+    }
     const btn = e.target.querySelector('button'), err = $('#cerr');
     if (!navigator.onLine) { err.textContent = L('Sin señal no se puede sacar el cupón. Probá cuando tengas conexión.', 'You need signal to get the coupon. Try again when you are connected.'); return; }
     btn.disabled = true; btn.textContent = L('Generando…', 'Creating…'); err.textContent = '';
@@ -820,24 +961,27 @@ function couponForm(id) {
   };
 }
 function showCoupon(code, synced) {
-  const c = loadC().find(x => x.code === code); if (!c) return;
-  if (!synced) syncC().then(ch => ch && content.querySelector('.coupon .code')?.textContent === code && showCoupon(code, true));
+  const demo = demoC?.code === code, c = demo ? demoC : loadC().find(x => x.code === code); if (!c) return;
+  if (!synced && !demo) syncC().then(ch => ch && content.querySelector('.coupon .code')?.textContent === code && showCoupon(code, true));
   const st = cState(c), fmt = t => new Date(t).toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
-  const o = ownerOf(c.id);
+  const o = ownerOf(c.id), place = o && !o.provider ? o : null;
   openSheet(`
     <div style="height:8px"></div>
     <div class="coupon">
-      <div class="st ${st === 'ok' ? '' : st}">${{ok:L('Activo', 'Active'), used:L('Usado', 'Used'), exp:L('Vencido', 'Expired')}[st]}</div>
+      <div class="st ${st === 'ok' ? '' : st}">${demo ? L('Muestra', 'Preview') : {ok:L('Activo', 'Active'), used:L('Usado', 'Used'), exp:L('Vencido', 'Expired')}[st]}</div>
       <div class="qr" role="img" aria-label="${L('Código QR del cupón', 'Coupon QR code')} ${c.code}">${qrSvg(qrUrl(c))}</div>
       <div class="code">${c.code}</div>
-      <p class="show">${L('Mostrá este QR al pagar', 'Show this QR when you pay')}</p>
+      <p class="show">${L('Mostrá este QR al pagar, en el celular o impreso', 'Show this QR when you pay, on your phone or printed')}</p>
       <dl>
         <div class="big"><dt>${L('Descuento', 'Discount')}</dt><dd>${c.pct}% ${esc(c.what)}</dd></div>
         <div class="big"><dt>${L('En', 'At')}</dt><dd>${esc(c.name)}</dd></div>
+        ${place?.addr ? `<div class="big"><dt>${L('Dirección', 'Address')}</dt><dd style="font-size:14px">${esc(place.addr)}, El Chaltén</dd></div>` : ''}
         <div><dt>${L('A nombre de', 'Name')}</dt><dd>${esc(c.who)}</dd></div>
         <div><dt>${L('Vence', 'Expires')}</dt><dd>${fmt(c.expires)}</dd></div>
       </dl>
+      ${place ? `<div class="paper"><div>${qrSvg(mapsUrl(place))}</div><span><b>${L('Cómo llegar', 'Directions')}</b><br>${L('Escaneá este código para abrir el camino en Google Maps.', 'Scan this code to open the route in Google Maps.')}</span></div>` : ''}
     </div>
+    ${st === 'ok' ? `<div class="btns two">${place ? goBtn(place) : ''}<button class="btn ghost" data-print="1">${BI.print}${L('Imprimir', 'Print')}</button></div>` : ''}
     ${o?.provider ? `<p style="font-size:14px">${L('La fecha la coordinás directo con el guía: el cupón no reserva lugar.', 'Arrange the date directly with the guide: the coupon does not reserve a place.')}</p>` : ''}
     <div class="btns">${o && !o.provider ? `<button class="btn ghost" data-place="${esc(c.id)}">${L('Ver el comercio', 'View the business')}</button>` : ''}
       <button class="btn ghost" data-mine="1">${L('Mis cupones', 'My coupons')}</button></div>
@@ -863,10 +1007,13 @@ function refreshCBtn() {
 cbtn.onclick = () => myCoupons();
 refreshCBtn();
 content.addEventListener('click', e => {
-  const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place]'); if (!b) return;
+  const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place],[data-wa],[data-share],[data-print]'); if (!b) return;
   if (b.dataset.coupon) { const a = activeFor(b.dataset.coupon); a ? showCoupon(a.code) : couponForm(b.dataset.coupon); }
   else if (b.dataset.show) showCoupon(b.dataset.show);
   else if (b.dataset.mine) myCoupons();
+  else if (b.dataset.print) window.print();
+  else if (b.dataset.wa) say(L('Comercio de ejemplo: acá se abre el WhatsApp del local.', 'Sample business: this opens the WhatsApp of the business.'), 3500);
+  else if (b.dataset.share) sharePlace(G.places.find(p => p.id === b.dataset.share));
   else if (b.dataset.place) openPlace(G.places.find(p => p.id === b.dataset.place));
 });
 
