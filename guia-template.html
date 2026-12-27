@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <title>El Chaltén — guía del pueblo (maqueta)</title>
-<meta name="description" content="Senderos, dónde dormir, dónde comer y cupones de descuento, sobre el mapa 3D del Fitz Roy. Maqueta con comercios de ejemplo.">
+<meta name="description" content="Senderos, ascensiones, servicios y un álbum de figuritas para completar caminando, sobre el mapa 3D del Fitz Roy.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="El Chaltén · Guía del pueblo">
 <meta property="og:title" content="El Chaltén en 3D: guía del pueblo">
@@ -215,7 +215,7 @@ body.sheet #hint{opacity:0}
   #brand{padding:7px 12px}
   #chips{padding:4px;display:inline-flex}
   #chips .chip{background:transparent;border-color:transparent}
-  #chips .chip[aria-pressed="true"]{background:rgba(243,239,232,.08);border-color:var(--line)}
+  #chips .chip[aria-pressed="true"]{background:var(--paper);border-color:var(--paper)}
   #sheet{left:auto;right:16px;top:16px;bottom:16px;width:400px;max-height:none;border-radius:16px;border:1px solid var(--line);transform:translateX(calc(100% + 24px))}
   #grab{display:none}
   #sheet .in{padding:0 22px}
@@ -250,6 +250,67 @@ body.sheet #view{opacity:0;pointer-events:none}
 .tag.off{background:rgba(147,165,173,.15);color:var(--paper);border-color:rgba(147,165,173,.4)}
 @media (prefers-reduced-motion:reduce){#offline.busy svg{animation:none}}
 @media(min-width:820px){#view{left:20px;bottom:30px}}
+/* ---------- álbum de figuritas ---------- */
+.i{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#albumB{margin-left:auto;align-self:center;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border-radius:11px;background:var(--paper);color:var(--ink);border:0;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+#albumB svg{width:16px;height:16px}#albumB span{font-size:13px;letter-spacing:0;text-transform:none;color:inherit}#brand b{flex:none}#albumB em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:500;opacity:.75}
+#albumB~.cbtn,#albumB~.langbtn{margin-left:0;min-height:32px}
+#mycoupons,#lang{flex:none}#mycoupons svg{display:none;width:15px;height:15px;vertical-align:-3px}
+@media(max-width:480px){#brand{gap:6px}#brand>span.tag{flex:none;letter-spacing:0;padding:2px 6px}#brand>span:not(.tag){display:none}#mycoupons svg{display:inline}#mycoupons i{display:none}}
+@media(max-width:350px){#albumB span{display:none}#brand{gap:3px}#brand b{font-size:17px}#albumB{padding:0 8px}#view{gap:4px}#view button{padding:0 10px;white-space:nowrap}#home svg{display:none!important}}
+.fpin{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.fpin i{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--paper);color:var(--ink);border:1.5px solid #0a141a;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:transform .15s}
+.fpin svg{width:11px;height:11px}.fpin.hecho i{background:#2f9e5b;color:#fff;border-color:#fff}.fpin.on i{transform:scale(1.5)}
+.fpin.off,body.wide .fpin:not(.on){visibility:hidden}
+.fpin:focus-visible,.fig:focus-visible,#albumB:focus-visible,.x:focus-visible,.como:focus-visible{outline:2px solid var(--sun);outline-offset:2px;border-radius:8px}
+.figs{display:flex;flex-wrap:wrap;gap:8px}.figs button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 6px;border-radius:10px;background:var(--ink3);border:1px solid var(--line);font-size:13px;text-align:left;cursor:pointer}
+.figs .cara{width:26px;border-radius:3px}.figs .nro,.figs .sello{display:none}
+dialog{border:0;padding:0;color:var(--ink);background:var(--paper)}
+dialog button{cursor:pointer}
+#album{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;overflow:auto;overscroll-behavior:contain}
+#album[open]{animation:sube .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes sube{from{transform:translateY(24px);opacity:0}}
+.alb{max-width:1080px;margin:0 auto;padding:0 16px calc(40px + var(--safe-b))}
+.alb-h{position:sticky;top:0;z-index:2;background:var(--paper);margin:0 -16px;padding:calc(12px + var(--safe-t)) 16px 12px;border-bottom:1px solid rgba(10,20,26,.12)}
+.alb-t{display:flex;align-items:center;gap:12px}.alb-t h2{margin:0;font-size:30px;flex:1}
+.alb-t b{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.x{flex:none;width:44px;height:44px;margin:-4px -8px -4px 0;border:0;background:none;font-size:26px;line-height:1}
+.barra{height:6px;border-radius:3px;background:rgba(10,20,26,.12);margin:10px 0 12px;overflow:hidden}.barra i{display:block;height:100%;background:var(--sun);border-radius:3px;transition:width .5s}
+dialog p{color:#3b484e}
+dialog .btn.o{background:var(--ink);color:var(--paper)}dialog .btn.p{background:transparent;color:var(--ink);border:1px solid rgba(10,20,26,.35)}
+dialog .btn[disabled]{opacity:.6;cursor:default}
+.est{min-height:0;margin:10px 0 0!important;font-size:14px}.est:empty{display:none}
+.alb h3{font:400 24px/1.1 'Instrument Serif',serif;letter-spacing:0;text-transform:none;color:var(--ink);margin:28px 0 4px;display:flex;align-items:baseline;gap:10px}.alb h3 small{font:500 13px Inter,sans-serif;color:#56646b;font-variant-numeric:tabular-nums}
+.alb .sub{font-size:13.5px;margin:0 0 4px}
+.grilla{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin-top:12px}
+.fig{display:flex;flex-direction:column;border:0;background:none;padding:0;text-align:center;font-size:12.5px;line-height:1.25;font-weight:500}
+.cara{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:7px;overflow:hidden;background:#e6dfd2;flex:none}
+.cara svg.pais,.cara img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fig .cara{margin-bottom:6px;box-shadow:inset 0 0 0 1.5px rgba(10,20,26,.16)}
+.fig .cara .pais{opacity:.9}
+.nro{position:absolute;left:0;right:0;top:15%;font:400 38px/1 'Instrument Serif',serif;color:rgba(10,20,26,.5)}
+.fig.si .cara,#figu .cara{border:5px solid #fff;box-shadow:0 1px 2px rgba(10,20,26,.3),0 5px 14px rgba(10,20,26,.2)}
+.fig.si:nth-child(3n+1) .cara{transform:rotate(-1.2deg)}.fig.si:nth-child(3n) .cara{transform:rotate(1deg)}
+.sello{position:absolute;right:5px;bottom:5px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink)}.sello svg{width:14px;height:14px}
+.fig:not(.si) .sello{background:none;opacity:.45}
+.modo{margin-top:34px;padding:14px;border:1px dashed rgba(10,20,26,.35);border-radius:12px;font-size:14px}.modo p{margin:6px 0 10px}
+.modo label{display:flex;align-items:center;gap:10px;font-weight:600;min-height:32px}.modo input{width:20px;height:20px;accent-color:var(--sun)}
+.como{border:0;background:none;padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.expl{max-width:520px;padding-top:calc(16px + var(--safe-t))}.expl .alb-t{align-items:flex-start}.expl .alb-t h2{font-size:32px;line-height:1.05}
+.par{display:flex;align-items:center;justify-content:center;gap:16px;margin:20px 0}.par .fig{width:112px}.par .fig.si .cara{transform:rotate(1.5deg)}.par>svg{width:26px;height:26px;flex:none}
+.expl ol{margin:18px 0;padding:0;list-style:none;counter-reset:p}.expl li{counter-increment:p;position:relative;padding:0 0 14px 40px}.expl li p{margin:2px 0 0}
+.expl li::before{content:counter(p);position:absolute;left:0;top:-3px;font:400 30px/1 'Instrument Serif',serif;color:#b8441a}
+.cinta{background:#ffd98a;color:#3a2600;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13.5px}
+#figu{width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:18px;padding:18px;overflow:auto}
+#figu::backdrop{background:rgba(10,20,26,.72)}
+#figu .cara{width:min(230px,38dvh);margin:0 auto 14px;border-radius:9px}#figu .cara.no{border-color:#e6dfd2;box-shadow:none}
+#figu .cara.nueva{animation:pegar .75s cubic-bezier(.2,.9,.25,1.15)}
+@keyframes pegar{0%{transform:translateY(-46px) rotate(-14deg) scale(1.35);opacity:0}60%{opacity:1}100%{transform:none}}
+#figu .x{position:absolute;right:12px;top:10px;margin:0;z-index:2}
+#figu h2{margin:0 0 4px;text-align:center}#figu .dato{text-align:center;margin:0 0 10px;font-size:14px}
+#figu .btn{flex-basis:40%}#figu .est{text-align:center}#figu .est+.btns{margin-top:8px}
+@media(min-width:640px){.grilla{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:20px 16px}.alb-h .btns{max-width:420px}}
+@media(prefers-reduced-motion:reduce){#album[open],#figu .cara.nueva{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -257,7 +318,7 @@ body.sheet #view{opacity:0;pointer-events:none}
 <div id="map" role="region" aria-label="Mapa de El Chaltén"></div>
 
 <header id="top">
-  <div id="brand"><b>El Chaltén</b><span>Guía del pueblo</span> <span class="tag">Maqueta</span> <span class="tag off" id="nosignal" hidden>Sin señal</span> <button id="mycoupons" class="tag cbtn" hidden></button> <button id="lang" class="tag langbtn" hidden></button></div>
+  <div id="brand"><b>El Chaltén</b><span>Guía del pueblo</span> <span class="tag">Maqueta</span> <span class="tag off" id="nosignal" hidden>Sin señal</span> <button id="albumB"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16M12 14l2-3 2 3"/></svg><span></span><em></em></button> <button id="mycoupons" class="tag cbtn" hidden></button> <button id="lang" class="tag langbtn" hidden></button></div>
   <nav id="chips" aria-label="Capas del mapa"></nav>
 </header>
 
@@ -276,6 +337,9 @@ body.sheet #view{opacity:0;pointer-events:none}
   <button id="close" aria-label="Cerrar ficha">×</button>
   <div class="in" id="content"></div>
 </aside>
+
+<dialog id="album" aria-labelledby="albT"></dialog>
+<dialog id="figu" aria-labelledby="figT"></dialog>
 
 <div id="loading"><div>
   <svg id="lbar" viewBox="0 190 1600 320" role="progressbar" aria-label="Cargando el mapa" aria-valuemin="0" aria-valuemax="100">
@@ -431,6 +495,8 @@ const map = new maplibregl.Map({
        paint:{'line-color':routeColor,'line-width':['interpolate',['linear'],['zoom'],10,2.2,14,4.5]}},
       {id:'r-dash',type:'line',source:'routes',filter:['!=',['get','cat'],'rutas'],layout:{'line-join':'round'},
        paint:{'line-color':'#0a141a','line-opacity':0.85,'line-dasharray':[1.2,1.6],'line-width':['interpolate',['linear'],['zoom'],10,1.2,14,2.4]}},
+      {id:'r-top',type:'line',source:'routes',filter:['==',['get','cat'],'rutas'],layout:{'line-join':'round','line-cap':'round'},   // hiking trails stay above the ski lines that share them
+       paint:{'line-color':routeColor,'line-width':['interpolate',['linear'],['zoom'],10,2.2,14,4.5]}},
       {id:'r-hit',type:'line',source:'routes',layout:{'line-join':'round','line-cap':'round'},
        paint:{'line-color':'#000','line-opacity':0.01,'line-width':28}}
     ],
@@ -456,7 +522,7 @@ const counts = {ascensiones: G.summits.length};
 for (const id in G.routes) counts[catOf(id)] = (counts[catOf(id)] || 0) + 1;
 for (const p of G.places) counts[p.cat] = (counts[p.cat] || 0) + 1;
 const chips = $('#chips');
-for (const [k, c] of Object.entries(G.cats)) {
+for (const [k, c] of Object.entries(G.cats)) if (counts[k]) {   // a layer shows up once it has something
   const b = document.createElement('button');
   b.className = 'chip'; b.dataset.cat = k; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--c', c.color);
   b.innerHTML = `<i></i>${c.name} <small>${counts[k] || 0}</small>`;
@@ -470,7 +536,7 @@ function toggle(k) {
   for (const c in state) {
     state[c] = !only || c === only;
     const b = chips.querySelector(`[data-cat=${c}]`);
-    b.setAttribute('aria-pressed', c === only); b.classList.toggle('dim', !state[c]);
+    b?.setAttribute('aria-pressed', c === only); b?.classList.toggle('dim', !state[c]);
     document.querySelectorAll(`[data-layer=${c}]`).forEach(el => el.classList.toggle('hidden', !state[c]));
   }
   lineFilter(); updateCluster();
@@ -481,6 +547,7 @@ function toggle(k) {
 }
 function lineFilter() {
   const on = ['in', ['get','cat'], ['literal', LINE_CATS.filter(c => state[c])]];
+  map.setFilter('r-top', ['all', on, ['==',['get','cat'],'rutas']]);
   for (const id of ['r-case','r-line','r-hit','r-dash']) map.setFilter(id, id === 'r-dash' ? ['all', on, ['!=',['get','cat'],'rutas']] : on);
 }
 
@@ -490,13 +557,14 @@ const ICON = {
   comer:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 7h4M17 3c-2 2-2 6 0 8v10"/>',
   equipo:'<path d="M4 20 12 5l8 15zM9 20l3-6 3 6"/>',
   transfer:'<path d="M4 16V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9M4 12h16M7 19v-3M17 19v-3"/>',
+  policia:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
   cajero:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
   nafta:'<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M5 10h9M14 8l3 2v7a1.5 1.5 0 0 0 3 0V9l-2-3"/>',
   farmacia:'<path d="M12 6v12M6 12h12"/>',
   salud:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
   guardaparques:'<path d="M12 3 5 14h4l-3 5h12l-3-5h4zM12 19v2"/>'
 };
-const iconFor = p => ICON[{equipo:'equipo', ruta23:'transfer', cajero:'cajero', nafta:'nafta', farmacia:'farmacia', salud:'salud', guardaparques:'guardaparques'}[
+const iconFor = p => ICON[{equipo:'equipo', terminal:'transfer', policia:'policia', cajero:'cajero', 'cajero-terminal':'cajero', nafta:'nafta', farmacia:'farmacia', salud:'salud', guardaparques:'guardaparques'}[
   p.id === 'equipo-vertical' ? 'equipo' : p.id] || p.cat] || ICON[p.cat];
 
 // ---------- town pins + cluster ----------
@@ -551,7 +619,7 @@ const rlabels = {};
 for (const f of ROUTES.features) {
   const id = f.properties.id, r = G.routes[id], c = f.geometry.coordinates;
   if (!r) continue;
-  const at = {tres:.62, torre:.7, huemul:.42, cuadrado:.75, hielo:.3, solo:.93, pliegue:.85}[id] ?? .5;
+  const at = {tres:.62, torre:.7, huemul:.42, cuadrado:.75, hielo:.3, solo:.93, pliegue:.85, loma:.6, maestri:.5, mfitz:.5, madre:.4, pilar:.35, chorrillo:.7, condores:.6, aguilas:.75, desierto:.4}[id] ?? .5;
   const el = document.createElement('button');
   el.className = 'rlabel'; el.dataset.layer = catOf(id); el.style.setProperty('--c', r.color);
   el.innerHTML = `<i></i>${esc(r.name)}`;
@@ -584,7 +652,7 @@ function tidy() {
     const off = current?.id !== sm.id && hit(box, 0);
     el.classList.toggle('off', off); if (!off) boxes.push(box);
   }
-  const first = ['tres', 'torre', 'huemul', 'hielo', 'cuadrado', 'pliegue', 'solo'];
+  const first = ['tres', 'torre', 'huemul', 'hielo', 'cuadrado', 'loma', 'pliegue', 'solo', 'chorrillo', 'condores', 'desierto', 'pilar', 'madre', 'aguilas', 'mfitz', 'maestri'];
   const ids = Object.keys(rlabels).sort((a, b) => (current?.id === b) - (current?.id === a) || first.indexOf(a) - first.indexOf(b));
   for (const id of ids) {
     const el = rlabels[id]; if (el.classList.contains('hidden')) continue;
@@ -596,6 +664,11 @@ function tidy() {
     const fits = full.l >= 4 && full.r <= innerWidth - 4 && !hit(full), dot = !fits && hit(small, 0);
     el.classList.toggle('mini', !fits); el.classList.toggle('off', dot);
     if (!dot) boxes.push(fits ? full : small);
+  }
+  if (!document.body.classList.contains('wide')) for (const f of FIGS) {   // stickers give way to the names
+    const el = fpins[f.id]; if (!el || el.classList.contains('hidden')) continue;
+    const r = rect(el), box = {l:r.l + 6, r:r.r - 6, t:r.t + 6, b:r.b - 6}, off = current?.id !== f.id && hit(box, 0);
+    el.classList.toggle('off', off); if (!off) boxes.push(box);
   }
 }
 let tidyT = 0;
@@ -638,15 +711,17 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 function select(item) {
   if (current?.type === 'route') { rlabels[current.id].classList.remove('on'); map.setFilter('r-sel', ['==',['get','id'],'']); }
   if (current?.type === 'place') pins[current.id].querySelector('.pin').classList.remove('on');
+  if (current?.type === 'fig') fpins[current.id]?.classList.remove('on');
   if (current?.type === 'summit') { spins[current.id].classList.remove('on'); map.setFilter('r-sel', ['==',['get','id'],'']); }
   current = item;
   if (item?.type === 'summit') { spins[item.id].classList.add('on'); map.setFilter('r-sel', ['==',['get','id'],item.line || '']); }
   if (item?.type === 'route') { rlabels[item.id].classList.add('on'); map.setFilter('r-sel', ['==',['get','id'],item.id]); }
   if (item?.type === 'place') pins[item.id].querySelector('.pin').classList.add('on');
+  if (item?.type === 'fig') fpins[item.id]?.classList.add('on');
   tidySoon();
 }
 
-const sample = id => `web.html?id=${encodeURIComponent(id)}`;
+const webBtn = o => o.web ? `<a class="btn ghost" href="${esc(o.web)}" target="_blank" rel="noopener">${L('Ver web', 'Website')}</a>` : '';
 const dots = n => `<span class="dots">${[1,2,3,4,5].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span>`;
 function profile(id, color) {
   const s = STATS[id], v = s.prof, lo = s.min, hi = s.max, W = 300, H = 84;
@@ -668,18 +743,24 @@ function openRoute(id) {
 const provList = (ids, key) => ids.map(pid => {
     const p = G.providers[pid];
     return `<div class="prov">
-      <div class="row"><div><b>${esc(p.name)}</b> <span class="tag">${L('Ejemplo', 'Sample')}</span><div style="font-size:13px;color:var(--mute)">${esc(p.type)}</div></div>
+      <div class="row"><div><b>${esc(p.name)}</b><div style="font-size:13px;color:var(--mute)">${esc(p.type)}</div></div>
       <div class="price">${L('desde', 'from')}<strong>${esc(p.prices[key])}</strong>${L('por persona', 'per person')}</div></div>
       <p>${esc(p.blurb)}</p>
       ${dealBox(pid)}
-      <div class="btns"><button class="btn" data-ask="${esc(pid)}" data-trip="${esc(key)}">${L('Consultar fecha', 'Ask for a date')}</button><a class="btn ghost" href="${sample(pid)}">${L('Ver web', 'Website')}</a></div>
+      <div class="btns">${p.wa ? `<button class="btn" data-ask="${esc(pid)}" data-trip="${esc(key)}">${L('Consultar fecha', 'Ask for a date')}</button>` : ''}${webBtn(p)}</div>
     </div>`;
   }).join('');
+// how much of the line lies within 25 m of public GPS traces (tools/rutas.py)
+function gpsNote(id) {
+  const g = ROUTES.features.find(f => f.properties.id === id).properties.gps;
+  return g >= .85 ? L('Recorrido comprobado con trazas GPS públicas.', 'Track checked against public GPS traces.')
+    : L(`Solo el ${Math.round(g * 100)}% del recorrido está comprobado con trazas GPS públicas: usalo para ubicarte, no para navegar.`, `Only ${Math.round(g * 100)}% of the track is checked against public GPS traces: use it to get your bearings, not to navigate.`);
+}
 function sheetFor(id, r, provs, extra) {
   const s = STATS[id], ski = r.cat === 'esqui';
   return `
-    <div class="hero" style="background-image:url('${r.photo}')"></div>
-    <div class="eyebrow" style="--c:${r.color}"><i></i>${ski ? L('Esquí de travesía', 'Ski touring') : L('Trekking', 'Hiking')} · ${r.kind === 'ida' ? L('ida y vuelta', 'out and back') : L('circuito', 'loop')}</div>
+    ${r.photo ? `<div class="hero" style="background-image:url('${r.photo}')"></div>` : '<div style="height:8px"></div>'}
+    <div class="eyebrow" style="--c:${r.color}"><i></i>${ski ? L('Esquí de travesía', 'Ski touring') : L('Trekking', 'Hiking')} · ${{ida:L('ida y vuelta', 'out and back'), circuito:L('circuito', 'loop'), enlace:L('de un punto a otro', 'one way'), variante:L('variante', 'alternative')}[r.kind]}</div>
     <h2>${esc(r.name)}</h2>
     <p>${esc(r.desc)}</p>
     <div class="stats" style="--c:${r.color}">
@@ -690,9 +771,9 @@ function sheetFor(id, r, provs, extra) {
     </div>
     ${r.season ? `<p style="font-size:14px"><b>${L('Temporada', 'Season')}:</b> ${esc(r.season)}</p>` : ''}
     ${extra}
-    <h3>${L('Guías y agencias que la hacen', 'Guides and agencies')}</h3>
-    ${provs}
-    <div class="note">${r.note ? esc(r.note) + ' ' : ''}${L('Distancia y desnivel calculados sobre OpenStreetMap y el relieve Copernicus: son aproximados. Los guías, agencias y precios son ficticios.', 'Distance and elevation gain are calculated from OpenStreetMap and Copernicus terrain data, so they are approximate. Guides, agencies and prices are fictitious.')}</div>`;
+    ${figList(id)}
+    ${provs ? `<h3>${L('Guías y agencias que la hacen', 'Guides and agencies')}</h3>${provs}` : ''}
+    <div class="note">${r.note ? esc(r.note) + ' ' : ''}${gpsNote(id)} ${r.park ? L(`El Parque publica ${r.park} km de ida. `, `The Park lists ${r.park} km one way. `) : ''}${L('Distancia y desnivel calculados sobre OpenStreetMap y el relieve Copernicus.', 'Distance and elevation gain are calculated from OpenStreetMap and Copernicus terrain data.')}</div>`;
 }
 function openSummit(sm) {
   select({type:'summit', id:sm.id, cat:'ascensiones', line:sm.approach});
@@ -709,9 +790,9 @@ function openSummit(sm) {
       <div style="grid-column:1/-1"><small>${L('Nivel', 'Level')}</small><b style="font-size:15px">${esc(sm.level)}</b></div>
     </div>
     ${ap ? `<p style="font-size:14px">${L(`Aproximación desde Río Blanco: ${ap.km.toLocaleString(LOC)} km y +${ap.up.toLocaleString(LOC)} m (línea punteada, trazado aproximado).`, `Approach from Río Blanco: ${ap.km.toLocaleString(LOC)} km and +${ap.up.toLocaleString(LOC)} m (dotted line, approximate track).`)}</p>` : ''}
-    <h3>${L('Guías que la hacen', 'Guides')}</h3>
-    ${provList(sm.providers, sm.id)}
-    <div class="note">${L('Vías y niveles orientativos: el grado y la logística se confirman con el guía según la temporada. Guías y precios ficticios.', 'Routes and levels are a guide only: grade and logistics are confirmed with the guide for each season. Guides and prices are fictitious.')}</div>`);
+    ${figList(sm.id)}
+    ${sm.providers.length ? `<h3>${L('Guías que la hacen', 'Guides')}</h3>${provList(sm.providers, sm.id)}` : ''}
+    <div class="note">${L('Vías y niveles orientativos: el grado y la logística se confirman con el guía según la temporada.', 'Routes and levels are a guide only: grade and logistics are confirmed with the guide for each season.')}</div>`);
   requestAnimationFrame(() => sm.approach ? fitRoute(sm.approach, 14) :
     ease({center:[sm.lon, sm.lat], zoom:13.2, pitch:62, bearing:NICE, padding:pad(), duration:1600}));
 }
@@ -739,18 +820,18 @@ function openPlace(p) {
     : p.generic ? '<div style="height:8px"></div>'
     : `<div class="hero ph" style="--c:${c.color};background-image:url('img/fitz-alba-s.webp')"><svg viewBox="0 0 24 24">${iconFor(p)}</svg><span>${L('Acá va la foto del local', 'Photo of the business goes here')}</span></div>`;
   const wa = p.wa ? `<a class="btn ghost" href="https://wa.me/${p.wa}?text=${encodeURIComponent(L(`Hola, vi ${p.name} en la guía de El Chaltén.`, `Hi, I found ${p.name} on the El Chaltén guide.`))}" target="_blank" rel="noopener">${BI.wa}WhatsApp</a>`
-    : `<button class="btn ghost" data-wa="1">${BI.wa}WhatsApp</button>`;
+    : '';
   openSheet(`
     ${hero}
     <div class="eyebrow" style="--c:${c.color}"><i></i>${esc(c.name)} · ${esc(p.kind)}</div>
-    <h2>${esc(p.name)} <span class="tag">${p.muestra ? L('Muestra', 'Preview') : L('Ejemplo', 'Sample')}</span></h2>
+    <h2>${esc(p.name)} ${p.muestra ? `<span class="tag">${L('Muestra', 'Preview')}</span>` : ''}</h2>
     ${p.desc ? `<p>${esc(p.desc)}</p>` : ''}
     ${dealBox(p.id)}
-    <div class="btns${p.generic ? '' : ' two'}">${goBtn(p, G.deals[p.id] ? ' ghost' : '')}${p.generic ? '' : wa}</div>
+    <div class="btns${wa ? ' two' : ''}">${goBtn(p, G.deals[p.id] ? ' ghost' : '')}${wa}</div>
     <ul class="facts">${facts}</ul>
-    ${p.generic ? '' : `<div class="btns">${p.muestra ? '' : `<a class="btn ghost" href="${sample(p.id)}">${L('Ver web', 'Website')}</a>`}<button class="btn ghost" data-share="${esc(p.id)}">${BI.share}${L('Compartir', 'Share')}</button></div>`}
+    ${p.generic ? '' : `<div class="btns">${webBtn(p)}<button class="btn ghost" data-share="${esc(p.id)}">${BI.share}${L('Compartir', 'Share')}</button></div>`}
     <div class="note">${p.muestra ? L('Muestra privada: solo la ve quien tiene este link. El comercio todavía no forma parte de la guía.', 'Private preview: only people with this link can see it. The business is not part of the guide yet.')
-      : p.generic ? L('Servicio de referencia con ubicación aproximada: no es un dato oficial.', 'Reference service with an approximate location: not official information.') : L('Negocio ficticio, creado para mostrar cómo se vería la guía.', 'Fictitious business, created to show how the guide would look.')}</div>`);
+      : p.generic ? L('Ubicación de OpenStreetMap: no es un dato oficial.', 'Location from OpenStreetMap: not official information.') : ''}</div>`);
   requestAnimationFrame(() => { const far = map.getZoom() < TOWN_Z, zoom = Math.max(map.getZoom(), far ? 16.2 : 15.6);
     ease({center:[p.lon, p.lat], zoom, pitch:50, padding:pad(), duration:far ? 3000 : 1000}); });
 }
@@ -763,7 +844,7 @@ async function sharePlace(p) {
 }
 
 // tap on the map: routes via the wide invisible hit line
-map.on('click', 'r-hit', e => { const id = e.features[0]?.properties.id; if (id === 'fitzapr') openSummit(G.summits[0]); else if (G.routes[id]) openRoute(id); });
+map.on('click', 'r-hit', e => { const id = (e.features.find(f => f.properties.cat === 'rutas') || e.features[0])?.properties.id; if (id === 'fitzapr') openSummit(G.summits[0]); else if (G.routes[id]) openRoute(id); });
 map.on('mouseenter', 'r-hit', () => map.getCanvas().style.cursor = 'pointer');
 map.on('mouseleave', 'r-hit', () => map.getCanvas().style.cursor = '');
 map.on('click', e => { if (!map.queryRenderedFeatures(e.point, {layers:['r-hit']}).length && current) closeSheet(); });
@@ -897,7 +978,7 @@ async function rpc(fn, body) {
   if (!r.ok) throw new Error(j?.message || 'HTTP ' + r.status);
   return j;
 }
-const loadC = () => { try { return (JSON.parse(localStorage.getItem(CKEY)) || []).filter(c => c.token); } catch { return []; } };
+const loadC = () => { try { return (JSON.parse(localStorage.getItem(CKEY)) || []).filter(c => c.token && ownerOf(c.id)); } catch { return []; } };
 const saveC = cs => { try { localStorage.setItem(CKEY, JSON.stringify(cs)); } catch {} };
 let demoC = null;   // coupon of a private sample: only on screen, it does not exist on the server
 const ownerOf = id => G.places.find(p => p.id === id) || (G.providers[id] && {id, ...G.providers[id], provider:true});
@@ -925,7 +1006,7 @@ function dealBox(id) {
   const d = G.deals[id]; if (!d) return '';
   const have = activeFor(id);
   return `<div class="deal"><span class="pct">${d.pct}%</span>
-    <div class="txt"><strong>${esc(dealText(d))}</strong><small>${L('Cupón gratis', 'Free coupon')} · ${id === 'muestra' ? L('Muestra', 'Preview') : L('Ejemplo', 'Sample')}</small></div>
+    <div class="txt"><strong>${esc(dealText(d))}</strong><small>${L('Cupón gratis', 'Free coupon')} · ${id === 'muestra' ? L('Muestra', 'Preview') : L('un solo uso', 'single use')}</small></div>
     <button class="btn" data-coupon="${esc(id)}">${have ? L('Ver cupón', 'View coupon') : L('Sacar cupón', 'Get coupon')}</button></div>`;
 }
 async function issueC(id, who) {
@@ -950,8 +1031,7 @@ function couponForm(id) {
       <div class="btns" style="margin-top:14px"><button class="btn" type="submit">${L('Generar cupón', 'Create coupon')}</button></div>
     </form>
     <p class="note" id="cerr" role="alert" style="color:#ffb08a"></p>
-    <div class="note">${L(`Vale por ${DAYS} días y se usa una vez. Para sacarlo hace falta señal; después queda guardado en este celular y se ve sin señal.`, `Valid for ${DAYS} days, single use. You need signal to get it; after that it stays saved on this phone and works without signal.`)}
-      ${L('Comercios y descuentos de ejemplo: todavía no hay comercios adheridos.', 'Sample businesses and discounts: no business has joined yet.')}</div>`);
+    <div class="note">${L(`Vale por ${DAYS} días y se usa una vez. Para sacarlo hace falta señal; después queda guardado en este celular y se ve sin señal.`, `Valid for ${DAYS} days, single use. You need signal to get it; after that it stays saved on this phone and works without signal.`)}</div>`);
   $('#cform').onsubmit = async e => {
     e.preventDefault();
     const w = $('#cwho').value.trim(); if (!w) return;
@@ -997,8 +1077,7 @@ function showCoupon(code, synced) {
     ${st === 'ok' ? `<div class="btns two">${place ? goBtn(place) : ''}<button class="btn ghost" data-print="1">${BI.print}${L('Imprimir', 'Print')}</button></div>` : ''}
     ${o?.provider ? `<p style="font-size:14px">${L('La fecha la coordinás directo con el guía: el cupón no reserva lugar.', 'Arrange the date directly with the guide: the coupon does not reserve a place.')}</p>` : ''}
     <div class="btns">${o?.provider && st === 'ok' ? `<button class="btn ghost" data-ask="${esc(c.id)}">${L('Consultar fecha', 'Ask for a date')}</button>` : ''}${o && !o.provider ? `<button class="btn ghost" data-place="${esc(c.id)}">${L('Ver el comercio', 'View the business')}</button>` : ''}
-      <button class="btn ghost" data-mine="1">${L('Mis cupones', 'My coupons')}</button></div>
-    <div class="note">${L('Comercio de ejemplo: todavía no hay comercios adheridos.', 'Sample business: no business has joined yet.')}</div>`);
+      <button class="btn ghost" data-mine="1">${L('Mis cupones', 'My coupons')}</button></div>`);
 }
 function myCoupons(synced) {
   const cs = loadC();
@@ -1021,7 +1100,7 @@ function askForm(id, trip, was = {}) {
   openSheet(`
     <div style="height:8px"></div>
     <div class="eyebrow" style="--c:var(--sun)"><i></i>${L('Consultar fecha', 'Ask for a date')}</div>
-    <h2>${esc(o.name)} <span class="tag">${L('Ejemplo', 'Sample')}</span></h2>
+    <h2>${esc(o.name)}</h2>
     <p>${L('Te armamos el mensaje para mandarle por WhatsApp. El lugar te lo confirma el guía.', 'We write the WhatsApp message for you. The guide confirms whether there is a place.')}</p>
     <form class="cform" id="aform">
       <label for="atrip">${L('Salida', 'Trip')}</label>
@@ -1036,7 +1115,7 @@ function askForm(id, trip, was = {}) {
     </form>
     <p class="note" id="aerr" role="alert" style="color:#ffb08a"></p>
     <div class="note">${d ? (have ? L(`Sumamos tu cupón ${have.code} al mensaje.`, `Your coupon ${have.code} goes in the message.`)
-        : L(`Al armarlo sacás también el cupón de ${dealText(d)} y va en el mensaje.`, `You also get the ${dealText(d)} coupon, included in the message.`)) + ' ' : ''}${L('Guía y precios de ejemplo.', 'Sample guide and prices.')}</div>`);
+        : L(`Al armarlo sacás también el cupón de ${dealText(d)} y va en el mensaje.`, `You also get the ${dealText(d)} coupon, included in the message.`)) + ' ' : ''}</div>`);
   const num = $('#anum');
   content.querySelectorAll('[data-step]').forEach(b => b.onclick = () => num.value = Math.min(20, Math.max(1, (parseInt(num.value) || 1) + +b.dataset.step)));
   $('#aform').onsubmit = async e => {
@@ -1071,30 +1150,254 @@ function askReady(q, c, noCoupon) {
     <div class="msg" id="amsg">${esc(text)}</div>
     ${noCoupon ? `<p style="font-size:14px;color:#ffb08a">${L('No se pudo sacar el cupón. Podés mandar la consulta igual y sacarlo después desde la ficha.', 'The coupon could not be created. You can still send the message and get the coupon later.')}</p>` : ''}
     <div class="btns"><a class="btn" id="asend" href="https://wa.me/${o.wa || ''}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${BI.wa}${L('Abrir WhatsApp', 'Open WhatsApp')}</a></div>
-    <div class="btns">${c ? `<button class="btn ghost" data-show="${esc(c.code)}">${L('Ver cupón', 'View coupon')}</button>` : ''}<button class="btn ghost" id="aback">${L('Cambiar datos', 'Edit')}</button></div>
-    ${o.wa ? '' : `<div class="note">${L('Guía de ejemplo, sin número propio: WhatsApp te deja elegir a quién mandárselo, para probar.', 'Sample guide with no number of its own: WhatsApp lets you choose who to send it to, as a test.')}</div>`}`);
+    <div class="btns">${c ? `<button class="btn ghost" data-show="${esc(c.code)}">${L('Ver cupón', 'View coupon')}</button>` : ''}<button class="btn ghost" id="aback">${L('Cambiar datos', 'Edit')}</button></div>`);
   $('#aback').onclick = () => askForm(q.id, q.trip, q);
 }
+$('#albumB span').textContent = L('Álbum', 'Album'); $('#albumB').setAttribute('aria-label', L('Álbum de figuritas', 'Sticker album'));
 const cbtn = $('#mycoupons');
 function refreshCBtn() {
   const n = loadC().filter(c => cState(c) === 'ok').length;
   cbtn.hidden = !loadC().length;
-  cbtn.textContent = `${L('Cupones', 'Coupons')} ${n}`;
+  cbtn.innerHTML = `<svg class="i" viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10"/></svg><i style="font-style:normal">${L('Cupones', 'Coupons')}</i> ${n}`;
   cbtn.setAttribute('aria-label', L(`Mis cupones: ${n} activos`, `My coupons: ${n} active`));
 }
 cbtn.onclick = () => myCoupons();
 refreshCBtn();
 content.addEventListener('click', e => {
-  const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place],[data-wa],[data-share],[data-print],[data-ask]'); if (!b) return;
+  const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place],[data-wa],[data-share],[data-print],[data-ask],[data-fig],[data-route]'); if (!b) return;
   if (b.dataset.coupon) { const a = activeFor(b.dataset.coupon); a ? showCoupon(a.code) : couponForm(b.dataset.coupon); }
+  else if (b.dataset.fig) b.classList.contains('btn') ? (have.has(b.dataset.fig) ? openSticker(figOf(b.dataset.fig)) : (openSticker(figOf(b.dataset.fig)), arrived(shownFig, figu))) : openSticker(figOf(b.dataset.fig));
+  else if (b.dataset.route) openRoute(b.dataset.route);
   else if (b.dataset.ask) askForm(b.dataset.ask, b.dataset.trip);
   else if (b.dataset.show) showCoupon(b.dataset.show);
   else if (b.dataset.mine) myCoupons();
   else if (b.dataset.print) window.print();
-  else if (b.dataset.wa) say(L('Comercio de ejemplo: acá se abre el WhatsApp del local.', 'Sample business: this opens the WhatsApp of the business.'), 3500);
   else if (b.dataset.share) sharePlace(G.places.find(p => p.id === b.dataset.share));
   else if (b.dataset.place) openPlace(G.places.find(p => p.id === b.dataset.place));
 });
+
+// ---------- álbum de figuritas: se ganan con el GPS al llegar y quedan guardadas en el celular ----------
+// Same album as the Comarca map: no accounts and no server. The landscapes come from tools/album.py.
+const album = $('#album'), figu = $('#figu'), ALB = __ALBUM__;
+const FI = {
+  lagunas:'<path d="M3 9c3-3 6 3 9 0s6-3 9 0M3 15c3-3 6 3 9 0s6-3 9 0"/>', cascadas:'<path d="M7 3v11M12 3v14M17 3v11M4 20c3-2 5 1 8 0s5-2 8 0"/>',
+  miradores:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>', campamentos:'<path d="M3 20 12 5l9 15zM9 20l3-6 3 6"/>',
+  cumbres:'<path d="M2 20 9 6l4 7 3-4 6 11z"/>', otono:'<path d="M5 19C4 10 10 4 20 4c0 10-6 16-15 15zm0 0L14 10"/>'};
+// sky top, sky bottom and four planes of mountains, from the farthest to the nearest
+const TONO = {campamentos:['#f3a65a','#ffe6b8','#dba06f','#b0714f','#744637','#3b2829'], lagunas:['#7fbfdd','#e4f4f7','#8dbccb','#5b93a6','#33687b','#153c4b'], cascadas:['#93d2ba','#eef8ef','#8cc7b1','#559a86','#2f6c60','#143f38'],
+  miradores:['#ef8f80','#ffe2d2','#d99088','#a9637a','#6b4060','#33223e'], cumbres:['#5b7dac','#e2e9f3','#a9b9d3','#7489ad','#475c84','#1d2944'], otono:['#8fb7cf','#fbe9c6','#e2a04a','#d0662f','#a8321f','#4f1717']};
+const FIGS = [...G.album.figs].sort((a, b) => !!a.x - !!b.x).map((f, i) => ({...f, nro:i + 1, kind:f.tono || f.s, h:ALB[f.id]?.h, pais:ALB[f.id]?.s}));
+const figOf = id => FIGS.find(f => f.id === id), MAIN = FIGS.filter(f => !f.x), TOTAL = MAIN.length;
+const metres = v => v.toLocaleString(LOC);
+const look = k => { try { return localStorage.getItem(k); } catch { return null; } }, note = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let trial = look('album-prueba') === '1', have = new Map(), shownFig = null, seeking = null;
+const store = new Promise(ok => { try { const r = indexedDB.open('album-figuritas', 1); r.onupgradeneeded = () => r.result.createObjectStore('figus', {keyPath:'k'}); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch { ok(null); } });
+const folder = () => `chalten/${trial ? 'prueba' : 'real'}/`;
+const db = async (mode, f) => { const b = await store; if (!b) throw Error('no store'); return new Promise((ok, no) => { const t = b.transaction('figus', mode), r = f(t.objectStore('figus')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); }); };
+const urls = new Map(), photoOf = f => { const g = have.get(f.id); if (!g?.foto) return ''; const u = urls.get(f.id); if (u?.b === g.foto) return u.u; if (u) URL.revokeObjectURL(u.u); const n = URL.createObjectURL(g.foto); urls.set(f.id, {b:g.foto, u:n}); return n; };
+async function loadAlbum() {
+  const c = folder(); let l = []; try { l = await db('readonly', s => s.getAll(IDBKeyRange.bound(c, c + '\uffff'))); } catch {}
+  if (c !== folder()) return; have = new Map(l.map(g => [g.k.slice(c.length), g])); countFigs();
+}
+async function keep(f, g) { g.k = folder() + f.id; have.set(f.id, g); countFigs(); try { await db('readwrite', s => s.put(g)); return true; } catch { return false; } }
+// seasonal ones only between their dates (always in trial mode)
+const inSeason = f => { if (!f.t || trial) return true; const d = new Date(), h = `${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`; return h >= f.t[0] && h <= f.t[1]; };
+const howMany = l => l.filter(f => have.has(f.id)).length;
+const esL = L('la tenés', 'you have it'), noL = L('te falta', 'missing');
+function countFigs() {
+  $('#albumB em').textContent = `${howMany(MAIN)}/${TOTAL}`;
+  for (const f of FIGS) fpins[f.id]?.classList.toggle('hecho', have.has(f.id));
+  content.querySelectorAll('[data-fig]').forEach(b => { const f = figOf(b.dataset.fig); if (b.classList.contains('btn')) b.textContent = figBtnText(f); else b.innerHTML = chipIn(f); });
+}
+const ridge = (v, y0, k) => v.map((q, i) => [i / (v.length - 1) * 90, y0 - q * k]);
+let gid = 0;
+function landscape(f, colour) {
+  const t = TONO[f.kind], id = 'g' + ++gid, col = colour ? t.slice(2) : ['#d8d0c1','#cac1b0','#b8af9e','#a49b8b'];
+  return `<svg class="pais" viewBox="0 0 90 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${colour ? `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${t[0]}"/><stop offset=".75" stop-color="${t[1]}"/></linearGradient></defs><rect width="90" height="120" fill="url(#${id})"/>` : '<rect width="90" height="120" fill="#e6dfd2"/>'}`
+    + (f.pais || []).map((c, i) => `<path d="M0 120L${ridge(c, 92, .082).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')}L90 120Z" fill="${col[i]}"/>`).join('')
+    + (colour && f.kind === 'lagunas' ? '<path d="M0 100h90v20H0z" fill="#9fd3e2"/><path d="M12 106h30M50 111h28M22 115h22" stroke="#fff" stroke-width="1" opacity=".7"/>' : '') + '</svg>';
+}
+const face = (f, extra = '', yes = have.has(f.id)) => { const u = yes && photoOf(f); return `<span class="cara ${yes ? '' : 'no'} ${extra}">${u ? `<img src="${u}" alt="">` : landscape(f, yes)}${yes ? '' : `<span class="nro">${f.nro}</span>`}<span class="sello"><svg class="i" viewBox="0 0 24 24">${FI[f.kind]}</svg></span></span>`; };
+const slot = f => `<button class="fig ${have.has(f.id) ? 'si' : ''}" data-f="${f.id}" aria-label="${f.nro}, ${esc(f.name)}, ${have.has(f.id) ? esL : noL}">${face(f)}${esc(f.name)}</button>`;
+let explain = look('album-explicado') !== '1';
+function drawIntro() {
+  const f = figOf('lag-tres');
+  album.innerHTML = `<div class="alb expl"><div class="alb-t"><h2 id="albT">${L('Un álbum que se completa caminando', 'A sticker album you fill by walking')}</h2><button class="x" data-a="close" aria-label="${L('Cerrar el álbum', 'Close the album')}">×</button></div>
+    <div class="par" aria-hidden="true"><span class="fig">${face(f, '', false)}${L('Te falta', 'Missing')}</span><svg class="i" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span class="fig si">${face(f, '', true)}${L('¡Llegaste!', 'You made it!')}</span></div>
+    <p>${L(`Son ${TOTAL} figuritas y cada una es un lugar real de El Chaltén: lagunas, miradores, campamentos y una cumbre. No se compran: se ganan yendo.`, `There are ${TOTAL} stickers and each one is a real place in El Chaltén: lakes, viewpoints, camps and a summit. You cannot buy them: you earn them by going.`)}</p>
+    <ol><li><b>${L('Elegí un lugar', 'Pick a place')}</b><p>${L('Tocá una figurita que te falte y mirá en el mapa qué sendero te lleva.', 'Tap a sticker you are missing and see on the map which trail takes you there.')}</p></li>
+      <li><b>${L('Andá hasta ahí', 'Walk there')}</b><p>${L('Cuando llegues, tocá “Llegué acá”. El GPS confirma que estás en el lugar y la figurita es tuya, aunque no haya señal.', 'When you arrive, tap “I made it”. The GPS confirms you are there and the sticker is yours, even without signal.')}</p></li>
+      <li><b>${L('Pegá tu foto', 'Add your photo')}</b><p>${L('Ponele una foto tuya en el lugar y compartila con quien quieras.', 'Put your own photo on it and share it with anyone you like.')}</p></li></ol>
+    <p>${L('Es gratis y no hace falta registrarse. Tus fotos quedan en tu celular.', 'It is free and needs no account. Your photos stay on your phone.')}</p>
+    <div class="btns"><button class="btn" data-a="understood">${L('Ver mi álbum', 'See my album')}</button></div></div>`;
+}
+function drawAlbum() {
+  if (explain) return drawIntro();
+  const n = howMany(MAIN), ex = FIGS.filter(f => f.x && !f.t), tp = FIGS.filter(f => f.t), y = album.scrollTop, of = L('de', 'of');
+  const block = (name, l, sub = '') => l.length ? `<h3>${esc(name)} <small>${howMany(l)} ${of} ${l.length}</small></h3>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="grilla">${l.map(slot).join('')}</div>` : '';
+  album.innerHTML = `<div class="alb"><div class="alb-h"><div class="alb-t"><h2 id="albT">${L('Mi álbum', 'My album')}</h2><b>${n} ${of} ${TOTAL}</b><button class="x" data-a="close" aria-label="${L('Cerrar el álbum', 'Close the album')}">×</button></div><div class="barra"><i style="width:${n / TOTAL * 100}%"></i></div>
+      ${trial ? `<div class="cinta"><b>${L('Modo prueba:', 'Trial mode:')}</b> ${L('hace de cuenta que estás en cada lugar. Estas figuritas no cuentan.', 'pretends you are at each place. These stickers do not count.')}</div>` : ''}<div class="btns"><button class="btn" data-a="arrived">${L('Llegué acá', 'I made it')}</button></div><p class="est" role="status"></p></div>
+    <p style="margin:16px 0 0">${L('Cuando llegues a un lugar, tocá “Llegué acá”. El GPS se prende solo en ese momento.', 'When you reach a place, tap “I made it”. The GPS only turns on at that moment.')} <button class="como" data-a="how">${L('¿Cómo funciona el álbum?', 'How does the album work?')}</button></p>
+    ${G.album.secs.map(s => block(s.name, MAIN.filter(f => f.s === s.id))).join('')}
+    ${block(L('De temporada', 'Seasonal'), tp, L('Aparecen solo unas semanas por año. No cuentan para completar el álbum.', 'Only around for a few weeks a year. Not needed to complete the album.'))}
+    ${block('Extras', ex, L('No cuentan para completar el álbum. Son travesías y ascensiones: con guía o con experiencia de montaña, y con registro en el Parque.', 'Not needed to complete the album. These are treks and climbs: go with a guide or solid mountain experience, and register with the Park.'))}
+    <div class="modo"><b>${L('Copia del álbum', 'Album backup')}</b><p>${L('Tus figuritas y fotos están solo en este celular. Guardá una copia en tu mail o en la nube por si lo cambiás.', 'Your stickers and photos are only on this phone. Keep a copy in your email or the cloud in case you change it.')}</p><div class="btns"><button class="btn p" data-a="backup" ${have.size ? '' : 'disabled'}>${L('Guardar una copia', 'Save a copy')}</button><button class="btn p" data-a="restore">${L('Traer una copia', 'Restore a copy')}</button></div><p class="est est2" role="status"></p><input type="file" accept=".json,application/json" data-a2="restore" hidden></div>
+    <div class="modo" style="margin-top:14px"><label><input type="checkbox" data-a2="trial" ${trial ? 'checked' : ''}> ${L('Modo prueba', 'Trial mode')}</label><p>${L('Para ver cómo funciona sin estar en El Chaltén. Tiene su propio álbum, aparte del real.', 'See how it works without being in El Chaltén. It has its own album, separate from the real one.')}</p>${trial && have.size ? `<div class="btns"><button class="btn p" data-a="empty">${L('Vaciar el álbum de prueba', 'Empty the trial album')}</button></div>` : ''}</div></div>`;
+  album.scrollTop = y;
+}
+const dayOf = t => new Date(t).toLocaleDateString(LOC, {day:'numeric', month:'long', year:'numeric'});
+function drawFig(fresh, msg = '') {
+  const f = shownFig, g = have.get(f.id), near = fresh && g ? FIGS.filter(o => o !== f && !have.has(o.id) && inSeason(o) && apart(g.p, o.ll) <= o.r) : [];
+  figu.innerHTML = `<button class="x" data-a="close" aria-label="${L('Cerrar', 'Close')}">×</button>${face(f, fresh ? 'nueva' : '')}<h2 id="figT">${fresh ? L('¡', '') : ''}${esc(f.name)}${fresh ? '!' : ''}</h2>
+    <p class="dato">${f.h ? L(`${metres(f.h)} m de altura · `, `${metres(f.h)} m · `) : ''}${g ? dayOf(g.t) : f.t ? L(`se consigue solo ${f.t[2]}`, `only ${f.t[2]}`) : L(`figurita ${f.nro}`, `sticker ${f.nro}`)}</p>
+    ${g ? `${fresh && !g.foto ? `<p class="dato">${L('Ya es tuya. Sacá una foto y ponela en la figurita.', 'It is yours. Take a photo and put it on the sticker.')}</p>` : ''}<div class="btns"><button class="btn ${g.foto ? 'p' : ''}" data-a="photo">${g.foto ? L('Cambiar foto', 'Change photo') : L('Poner mi foto', 'Add my photo')}</button><button class="btn ${g.foto ? '' : 'p'}" data-a="share">${L('Compartir', 'Share')}</button></div>${near.length ? `<p class="dato" style="margin:14px 0 8px">${L('También estás en:', 'You are also at:')}</p><div class="btns">${near.map(o => `<button class="btn o" data-also="${o.id}">${esc(o.name)}</button>`).join('')}</div>` : ''}`
+      : `<div class="btns"><button class="btn" data-a="arrived">${L('Llegué acá', 'I made it')}</button></div>`}
+    <p class="est" role="status">${msg}</p><div class="btns"><button class="btn p" data-a="map">${L('Ver en el mapa', 'See on the map')}</button></div><input type="file" accept="image/*" hidden>`;
+}
+function openSticker(f, fresh, msg) { stopSeek(); shownFig = f; drawFig(fresh, msg); if (!figu.open) figu.showModal(); }
+$('#albumB').onclick = () => { drawAlbum(); if (!album.open) { album.showModal(); album.scrollTop = 0; } };
+
+// ---------- where am I ----------
+const apart = (a, b) => new maplibregl.LngLat(...a).distanceTo(new maplibregl.LngLat(...b));
+const far = m => m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${metres(Math.round(m / 100) / 10)} km`;
+function stopSeek() { seeking?.(); seeking = null; }
+// waits for the best reading: stops as soon as it is good, 12 s after the first one, or after 2 minutes (GPS is slow without signal)
+function whereAmI(tell) {
+  stopSeek();
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) return no({code:0});
+    let best = null, cut = 0, id; const end = (f, v) => { navigator.geolocation.clearWatch(id); clearTimeout(top); clearTimeout(cut); clearTimeout(slow); seeking = null; f(v); };
+    const top = setTimeout(() => best ? end(ok, best) : end(no, {code:3}), 120000), slow = setTimeout(() => tell(L('Todavía buscando. Sin señal puede tardar un par de minutos: quedate a cielo abierto.', 'Still searching. Without signal it can take a couple of minutes: stay under open sky.')), 10000);
+    seeking = () => end(no, {code:-1});
+    id = navigator.geolocation.watchPosition(p => { const q = {c:[p.coords.longitude, p.coords.latitude], e:p.coords.accuracy}; if (!best || q.e < best.e) best = q;
+      if (best.e <= 40) return end(ok, best); cut ||= setTimeout(() => end(ok, best), 12000); }, e => { if (e.code === 1 || !best && e.code === 2) end(no, e); }, {enableHighAccuracy:true, maximumAge:5000, timeout:120000});
+  });
+}
+const FAIL = {0:L('Este navegador no puede dar la ubicación.', 'This browser cannot give your location.'), 1:L('El celular no nos deja ver dónde estás. Permití la ubicación para esta página y probá de nuevo.', 'Your phone is not letting us see where you are. Allow location for this page and try again.'),
+  2:L('No se pudo encontrar tu ubicación. Fijate que esté prendida y probá a cielo abierto.', 'Your location could not be found. Check that it is on and try under open sky.'), 3:L('El GPS no encontró tu ubicación. Probá de nuevo a cielo abierto, lejos de paredes y árboles.', 'The GPS could not find you. Try again under open sky, away from walls and trees.')};
+async function arrived(f, box) {
+  const est = box.querySelector('.est'), btn = box.querySelector('[data-a=arrived]'), tell = t => { est.textContent = t; };
+  if (f && !inSeason(f)) return tell(L(`Esta figurita se consigue solo ${f.t[2]}. ¡Te esperamos!`, `This sticker is only available ${f.t[2]}.`));
+  btn.disabled = true; btn.textContent = L('Buscando dónde estás…', 'Finding you…'); tell('');
+  const release = t => { if (!btn.isConnected) return; btn.disabled = false; btn.textContent = L('Llegué acá', 'I made it'); tell(t); };
+  let p; const mode = trial;
+  try {
+    if (trial) { await new Promise(r => setTimeout(r, 700)); const q = f || MAIN.find(q => !have.has(q.id)); if (!q) return release(L('¡Álbum de prueba completo!', 'Trial album complete!')); p = {c:q.ll, e:5}; }
+    else p = await whereAmI(tell);
+  } catch (e) { return release(FAIL[e.code] || ''); }
+  if (!btn.isConnected || mode !== trial) return;
+  const d = q => apart(p.c, q.ll), inside = q => inSeason(q) && d(q) - Math.min(p.e, 100) <= q.r, rough = L(`El GPS todavía no te ubica bien (error de ${far(p.e)}). Probá de nuevo a cielo abierto.`, `The GPS is not precise yet (error of ${far(p.e)}). Try again under open sky.`);
+  if (!f) {
+    const l = FIGS.filter(inside).sort((a, b) => d(a) - d(b)); f = l.find(q => !have.has(q.id));
+    if (!f && l.length) return release(L(`Estás en ${l[0].name}, y esa figurita ya la tenés.`, `You are at ${l[0].name}, and you already have that sticker.`));
+    if (!f) { const q = FIGS.filter(q => !have.has(q.id) && inSeason(q)).sort((a, b) => d(a) - d(b))[0]; return release(p.e > 500 ? rough : q ? L(`Todavía no llegaste a ninguna. La más cercana que te falta es ${q.name}, a ${far(d(q))} en línea recta.`, `You have not reached one yet. The nearest you are missing is ${q.name}, ${far(d(q))} away in a straight line.`) : L('¡Ya las tenés todas!', 'You have them all!')); }
+  } else if (!inside(f)) return release(p.e > 500 ? rough : L(`Estás a ${far(d(f))} de ${f.name} en línea recta. Cuando llegues, tocá de nuevo.`, `You are ${far(d(f))} from ${f.name} in a straight line. Tap again when you get there.`));
+  const ok = have.has(f.id) || await keep(f, {t:Date.now(), p:p.c}); navigator.storage?.persist?.().catch(() => {}); navigator.vibrate?.(60);
+  if (album.open) drawAlbum();
+  openSticker(f, true, ok ? '' : L('Ojo: este navegador no deja guardar datos. Si cerrás la página, la figurita se pierde.', 'Careful: this browser does not let us save data. If you close the page, the sticker is lost.'));
+}
+
+// ---------- photo, share and backup ----------
+async function setPhoto(file) {
+  const f = shownFig, g = have.get(f.id), est = figu.querySelector('.est'); est.textContent = L('Preparando la foto…', 'Preparing the photo…');
+  try {
+    const u = URL.createObjectURL(file), im = new Image(); im.src = u; await im.decode(); const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); if (!b) throw 0;
+    const ok = await keep(f, {...g, foto:b}); if (album.open) drawAlbum(); if (shownFig === f) drawFig(false, ok ? '' : L('La foto se ve, pero este navegador no la pudo guardar.', 'You can see the photo, but this browser could not save it.'));
+  } catch { est.textContent = L('No se pudo abrir esa foto. Probá con otra.', 'That photo could not be opened. Try another one.'); }
+}
+async function printCard(f) {
+  const g = have.get(f.id), c = document.createElement('canvas'), x = c.getContext('2d'), W = c.width = 1080, H = c.height = 1350, t = TONO[f.kind];
+  // without signal the fonts may never arrive: wait a second and go on with the phone's own
+  await Promise.race([Promise.all(['400 90px "Instrument Serif"', '500 32px Inter'].map(q => document.fonts.load(q))).catch(() => {}), new Promise(r => setTimeout(r, 1000))]);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); const B = 44, w = W - 2 * B, h = 990; x.save(); x.beginPath(); x.rect(B, B, w, h); x.clip();
+  if (g.foto) { const im = new Image(); im.src = photoOf(f); await im.decode(); const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), a = im.naturalWidth * k, b = im.naturalHeight * k; x.drawImage(im, B + (w - a) / 2, B + (h - b) / 2, a, b); }
+  else { const gr = x.createLinearGradient(0, B, 0, B + h * .8); gr.addColorStop(0, t[0]); gr.addColorStop(1, t[1]); x.fillStyle = gr; x.fillRect(B, B, w, h);
+    (f.pais || []).forEach((v, i) => { x.fillStyle = t[i + 2]; x.beginPath(); x.moveTo(B, B + h); ridge(v, 88, .082).forEach(q => x.lineTo(B + q[0] / 90 * w, B + q[1] / 100 * h)); x.lineTo(B + w, B + h); x.fill(); });
+    if (f.kind === 'lagunas') { x.fillStyle = '#9fd3e2'; x.fillRect(B, B + h * .88, w, h * .12); } }
+  x.restore(); x.fillStyle = '#0a141a'; x.font = '500 34px Inter, sans-serif'; x.fillText(f.t ? L('Vi', 'I saw') : L('Llegué a', 'I made it to'), B, 1106);
+  let z = 104; do { x.font = `400 ${z}px "Instrument Serif", serif`; z -= 4; } while (x.measureText(f.name).width > w && z > 40); x.fillText(f.name, B, 1204);
+  x.font = '500 32px Inter, sans-serif'; x.fillStyle = '#56646b'; x.fillText(`${f.h ? metres(f.h) + ' m · ' : ''}${dayOf(g.t)}`, B, 1284);
+  x.textAlign = 'right'; x.fillText(trial ? L('PRUEBA', 'TRIAL') : `El Chaltén · ${howMany(MAIN)} ${L('de', 'of')} ${TOTAL}`, W - B, 1284);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(), 'image/jpeg', .9));
+}
+const download = file => { const l = document.createElement('a'); l.href = URL.createObjectURL(file); l.download = file.name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 9000); };
+let ready = null;
+async function shareFig() {
+  const f = shownFig, k = [f.id, trial, howMany(MAIN), have.get(f.id).foto?.size].join(), est = figu.querySelector('.est'); est.textContent = L('Armando la imagen…', 'Making the picture…');
+  try {
+    if (ready?.k !== k) ready = {k, a:new File([await printCard(f)], `${f.id}.jpg`, {type:'image/jpeg'})};
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files:[ready.a]})) { await navigator.share({files:[ready.a]}); est.textContent = ''; return; }
+    download(ready.a); est.textContent = L('La imagen quedó en tus descargas.', 'The picture is in your downloads.');
+  } catch (e) { est.textContent = e?.name === 'AbortError' ? '' : e?.name === 'NotAllowedError' ? L('La imagen está lista: tocá Compartir otra vez.', 'The picture is ready: tap Share again.') : L('No se pudo armar la imagen. Probá de nuevo.', 'The picture could not be made. Try again.'); }
+}
+const asText = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
+async function backup() {
+  const est = album.querySelector('.est2'); est.textContent = L('Preparando la copia…', 'Preparing the copy…');
+  try {
+    const l = []; for (const [id, g] of have) l.push({id, t:g.t, p:g.p, foto:g.foto ? await asText(g.foto) : null});
+    download(new File([JSON.stringify({album:'chalten', prueba:trial, figuritas:l})], `album-chalten-${new Date().toISOString().slice(0, 10)}.json`, {type:'application/json'}));
+    est.textContent = L('La copia quedó en tus descargas. Mandátela por mail o subila a la nube.', 'The copy is in your downloads. Email it to yourself or put it in the cloud.');
+  } catch { est.textContent = L('No se pudo armar la copia. Probá de nuevo.', 'The copy could not be made. Try again.'); }
+}
+async function restore(file) {
+  const say2 = t => { album.querySelector('.est2').textContent = t; }; say2(L('Leyendo la copia…', 'Reading the copy…'));
+  try {
+    const j = JSON.parse(await file.text()); if (j.album !== 'chalten' || !Array.isArray(j.figuritas)) throw 0;
+    if (!!j.prueba !== trial) return say2(j.prueba ? L('Esa copia es del álbum de prueba: prendé el modo prueba para traerla.', 'That copy is from the trial album: turn on trial mode to restore it.') : L('Esa copia es del álbum real: apagá el modo prueba para traerla.', 'That copy is from the real album: turn off trial mode to restore it.'));
+    let n = 0, bad = 0;
+    for (const q of j.figuritas) { const f = figOf(q.id), g = f && have.get(f.id); if (!f || !(q.t > 0) || !Array.isArray(q.p) || g && (g.foto || !q.foto)) continue;
+      const foto = typeof q.foto === 'string' && q.foto.startsWith('data:image/jpeg;base64,') ? await (await fetch(q.foto)).blob() : undefined; if (!await keep(f, {t:+q.t, p:[+q.p[0], +q.p[1]], ...(foto ? {foto} : {})})) bad++; n++; }
+    drawAlbum(); say2(bad ? L('Se ven, pero este navegador no las pudo guardar.', 'You can see them, but this browser could not save them.') : n ? L(`Listo: figuritas recuperadas, ${n}.`, `Done: ${n} restored.`) : L('Ya tenías todo lo de esa copia.', 'You already had everything in that copy.'));
+  } catch { say2(L('Ese archivo no es una copia de este álbum.', 'That file is not a copy of this album.')); }
+}
+album.onclick = figu.onclick = async ev => {
+  const box = ev.currentTarget; if (box === figu && ev.target === figu) { const r = figu.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) figu.close(); return; }
+  const b = ev.target.closest('[data-a],[data-f],[data-also]'); if (!b) return; const a = b.dataset.a;
+  if (b.dataset.f) return openSticker(figOf(b.dataset.f));
+  if (b.dataset.also) { const o = figOf(b.dataset.also), g = have.get(shownFig.id); await keep(o, {t:g.t, p:g.p}); if (album.open) drawAlbum(); return openSticker(o, true); }
+  if (a === 'understood' || a === 'how') { explain = a === 'how'; if (!explain) note('album-explicado', '1'); drawAlbum(); album.scrollTop = 0; }
+  if (a === 'close') box.close();
+  if (a === 'arrived') arrived(box === figu ? shownFig : null, box);
+  if (a === 'photo') figu.querySelector('input').click();
+  if (a === 'share') shareFig();
+  if (a === 'backup') backup();
+  if (a === 'restore') album.querySelector('[data-a2=restore]').click();
+  if (a === 'map') { const f = shownFig; figu.close(); album.close(); if (only) toggle(only); openFig(f); }
+  if (a === 'empty') { try { await db('readwrite', s => s.delete(IDBKeyRange.bound('chalten/prueba/', 'chalten/prueba/\uffff'))); } catch {} await loadAlbum(); drawAlbum(); }
+};
+album.addEventListener('change', async ev => { const t = ev.target;
+  if (t.dataset.a2 === 'restore') { const f = t.files[0]; t.value = ''; if (f) restore(f); }
+  if (t.dataset.a2 === 'trial') { stopSeek(); trial = t.checked; note('album-prueba', trial ? '1' : '0'); await loadAlbum(); drawAlbum(); album.scrollTop = 0; } });
+figu.addEventListener('change', ev => { if (ev.target.files?.[0]) setPhoto(ev.target.files[0]); });
+for (const d of [album, figu]) d.addEventListener('close', stopSeek);
+
+// ---------- stickers on the map and in the sheets ----------
+const figBtnText = f => have.has(f.id) ? L('Ver mi figurita', 'See my sticker') : L('Llegué acá', 'I made it');
+const chipIn = f => `${face(f)}<span>${esc(f.name)}${have.has(f.id) ? ' ✓' : ''}</span>`;
+function figList(key) {   // the stickers of a trail or a climb
+  const l = FIGS.filter(f => f.ruta === key || f.cumbre === key); if (!l.length) return '';
+  return `<h3>${L('Figuritas en el camino', 'Stickers along the way')}</h3><div class="figs">${l.map(f => `<button data-fig="${f.id}">${chipIn(f)}</button>`).join('')}</div>`;
+}
+const fpins = {};
+for (const f of FIGS) if (!f.cumbre && !f.t) {
+  const el = document.createElement('button'); el.className = 'fpin'; el.dataset.layer = 'rutas'; el.title = f.name; el.setAttribute('aria-label', L(`Figurita: ${f.name}`, `Sticker: ${f.name}`));
+  el.innerHTML = `<i><svg class="i" viewBox="0 0 24 24">${FI[f.kind]}</svg></i>`; el.onclick = e => { e.stopPropagation(); openFig(f); };
+  fpins[f.id] = el; addMarker(el, f.ll, 'center');
+}
+const setWide = () => document.body.classList.toggle('wide', map.getZoom() < 11.5); map.on('zoom', setWide); setWide();
+function openFig(f) {
+  if (f.cumbre) return openSummit(G.summits.find(s => s.id === f.cumbre));
+  const r = G.routes[f.ruta], sec = G.album.secs.find(s => s.id === f.s);
+  select({type:'fig', id:f.id, cat:'rutas'});
+  openSheet(`<div style="height:8px"></div><div class="eyebrow" style="--c:var(--paper)"><i></i>${esc(sec.name)}</div><h2>${esc(f.name)}</h2>
+    <p>${f.h ? L(`${metres(f.h)} m de altura. `, `${metres(f.h)} m above sea level. `) : ''}${f.t ? L(`Se consigue solo ${f.t[2]}. `, `Only available ${f.t[2]}. `) : ''}${L('Se llega por el sendero', 'You get here on the trail')} <b>${esc(r.name)}</b>.</p>
+    <div class="btns two"><button class="btn" data-fig="${f.id}">${figBtnText(f)}</button><button class="btn ghost" data-route="${f.ruta}">${L('Ver el sendero', 'See the trail')}</button></div>
+    <div class="note">${f.x ? L('Figurita extra: es una travesía de montaña, con guía o con experiencia, y con registro en el Parque.', 'Extra sticker: a mountain trek, for guided or experienced parties, and you must register with the Park.') : L('La figurita se gana con el GPS del celular, al llegar.', 'You earn the sticker with your phone\'s GPS when you get there.')}</div>`);
+  requestAnimationFrame(() => ease({center:f.ll, zoom:Math.max(13.4, Math.min(map.getZoom(), 15)), pitch:55, bearing:NICE, padding:pad(), duration:1600}));
+}
+loadAlbum();
 
 // ---------- sin señal: service worker + paquete para guardar ----------
 // What the pack holds: our relief/granite tiles, the Mapterhorn relief for the whole area,

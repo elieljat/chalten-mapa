@@ -1,4 +1,4 @@
-// Datos de la maqueta. Senderos reales (OpenStreetMap); TODOS los prestadores y negocios son ficticios.
+// Datos de la guía. Senderos y servicios públicos reales (OpenStreetMap). Los negocios y guías se suman acá, solo reales.
 window.GUIA = {
   cats: {
     rutas:     {name: 'Trekking',  color: '#ff7a3d'},
@@ -10,37 +10,59 @@ window.GUIA = {
   },
 
   routes: {
-    tres: {name: 'Laguna de los Tres', color: '#ff7a3d', kind: 'ida', dif: 'Media-alta', difN: 3, time: '8 a 10 h ida y vuelta',
+    tres: {name: 'Laguna de los Tres', color: '#ff7a3d', kind: 'ida', dif: 'Media-alta', difN: 3, time: '8 a 10 h ida y vuelta', park: 10,
            photo: 'img/amanecer-tres-s.webp',
            desc: 'El clásico del Fitz Roy: bosque de lengas, Laguna Capri y el último kilómetro empinado hasta la laguna, al pie de la pared.',
-           providers: ['huella', 'cordada', 'mochila']},
-    torre: {name: 'Laguna Torre', color: '#3dd6b0', kind: 'ida', dif: 'Media', difN: 2, time: '6 a 8 h ida y vuelta',
+           providers: []},
+    torre: {name: 'Laguna Torre', color: '#3dd6b0', kind: 'ida', dif: 'Media', difN: 2, time: '6 a 8 h ida y vuelta', park: 9,
            photo: 'img/glaciar-s.webp',
            desc: 'Por el valle del río Fitz Roy hasta la laguna y el glaciar Grande, con el Cerro Torre de frente si el día lo permite.',
-           providers: ['pasolento', 'huella']},
+           providers: []},
+    loma: {name: 'Loma del Pliegue Tumbado', color: '#f783ac', kind: 'ida', dif: 'Media-alta', difN: 3, time: '7 a 8 h ida y vuelta',
+           photo: 'img/glaciar-agujas-s.webp', park: 10,
+           desc: 'Desde el Centro de Visitantes, por estepa y bosque, hasta una cumbre redonda y ventosa. Es el mirador donde se ven el Fitz Roy y el Torre al mismo tiempo.',
+           note: 'En el último tramo se siguen estacas amarillas. Conviene ir con cielo despejado y poco viento.', providers: []},
+    maestri: {name: 'Mirador Maestri', color: '#63e6be', kind: 'ida', dif: 'Media', difN: 2, time: '1 h de ida desde la laguna', park: 2,
+           desc: 'Sigue desde Laguna Torre por la morena, hasta quedar enfrente del glaciar Grande. Muy expuesto al viento.', note: 'La distancia se cuenta desde Laguna Torre.', providers: []},
+    mfitz: {name: 'Mirador Fitz Roy', color: '#ffa94d', kind: 'variante', dif: 'Media', difN: 2, time: 'A 1 h 30 del pueblo',
+           desc: 'La otra rama del sendero a Laguna de los Tres: en el desvío, en vez de ir por Laguna Capri, se pasa por este mirador. Muchos suben por una y bajan por la otra.', note: 'La distancia es solo la de este tramo, entre los dos desvíos.', providers: []},
+    madre: {name: 'Lagunas Madre e Hija', color: '#a9e34b', kind: 'enlace', dif: 'Media', difN: 2, time: '2 h 30 de un sendero al otro', park: 7,
+           desc: 'Une el sendero de Laguna Torre con el del Fitz Roy, bordeando las dos lagunas. Sirve para hacer los dos valles sin volver al pueblo.', note: 'La distancia es solo la del enlace: hay que sumar el camino desde el pueblo.', providers: []},
+    pilar: {name: 'El Pilar y Piedras Blancas', color: '#ffe066', kind: 'enlace', dif: 'Media', difN: 2, time: '2 h hasta Poincenot',
+           desc: 'La entrada por el norte: desde la hostería El Pilar, por bosque, con el mirador del glaciar Piedras Blancas en el camino. Llega a Poincenot, donde sigue la subida a Laguna de los Tres.', note: 'Hasta El Pilar se llega en transfer, por la ruta 41.', providers: []},
+    chorrillo: {name: 'Chorrillo del Salto', color: '#3bc9db', kind: 'ida', dif: 'Baja', difN: 1, time: '40 min de ida', park: 3,
+           desc: 'Cascada de 20 metros entre el bosque, casi sin desnivel. También se llega en auto por la ruta 41, y desde el estacionamiento son 10 minutos.', providers: []},
+    condores: {name: 'Mirador de los Cóndores', color: '#ffc9c9', kind: 'ida', dif: 'Baja', difN: 1, time: '45 min de ida', park: 1,
+           desc: 'La caminata más corta desde el pueblo: vista de El Chaltén, el río de las Vueltas y todo el cordón.', providers: []},
+    aguilas: {name: 'Mirador de las Águilas', color: '#eebefa', kind: 'ida', dif: 'Baja', difN: 1, time: '1 h de ida', park: 2,
+           desc: 'Sale del mismo sendero que el de los Cóndores y mira para el otro lado: la estepa y el lago Viedma.', providers: []},
+    desierto: {name: 'Lago del Desierto', color: '#66d9e8', kind: 'enlace', dif: 'Media', difN: 2, time: '6 h hasta la punta norte',
+           desc: 'Bordea el lago por el bosque, de la punta sur a la punta norte.', note: 'La punta sur está a 37 km del pueblo por la ruta 41. Consultá antes cómo volver.', providers: []},
     huemul: {name: 'Vuelta al Huemul', color: '#ffd166', kind: 'circuito', dif: 'Alta', difN: 4, time: '4 días',
            photo: 'img/huemul-s.webp',
            desc: 'Travesía de cuatro días: Laguna Toro, cruce del río Túnel con tirolesa, Paso del Viento frente al hielo continental, Paso Huemul y bajada al lago Viedma.',
-           providers: ['hieloroca', 'altura', 'cordada']},
+           note: 'Registro obligatorio en el Centro de Visitantes del Parque antes de salir.',
+           providers: []},
     cuadrado: {name: 'Paso del Cuadrado', color: '#c792ea', kind: 'ida', dif: 'Alta', difN: 4, time: '2 a 3 días (a confirmar)',
            photo: 'img/fitz-alba-s.webp',
            desc: 'Desde el río Eléctrico, por Piedra del Fraile hasta el Paso del Cuadrado, con la cara norte del Fitz Roy enfrente.',
-           providers: ['altura', 'norte']},
+           providers: []},
     hielo: {name: 'Vuelta al Hielo', color: '#ff5c8a', kind: 'circuito', dif: 'Experta', difN: 5, time: '7 a 10 días',
            photo: 'img/hielo-s.webp',
+           note: 'Registro obligatorio en el Centro de Visitantes del Parque antes de salir.',
            desc: 'Expedición por el Campo de Hielo Patagónico Sur: Paso Marconi, el plateau y regreso por el Paso del Viento. Encordados, con guía UIAGM/IFMGA.',
-           providers: ['hieloroca', 'norte']},
+           providers: []},
 
     // esquí de travesía (temporada de invierno y primavera)
     solo: {cat: 'esqui', name: 'Cerro Solo', color: '#74c0fc', kind: 'ida', dif: 'Alta · glaciar', difN: 4, time: '2 a 3 días',
            photo: 'img/cumbre-s.webp', season: 'Julio a octubre, según la nieve',
            desc: 'Por el sendero a Laguna Torre y después en esquís por el glaciar del Cerro Solo, con el Cerro Torre enfrente. Bajada larga hacia el valle del Fitz Roy.',
            note: 'El último tramo, desde Laguna Torre hasta la cumbre, está dibujado de forma aproximada.',
-           providers: ['sastrugi', 'altura']},
+           providers: []},
     pliegue: {cat: 'esqui', name: 'Loma del Pliegue Tumbado', color: '#74c0fc', kind: 'ida', dif: 'Media', difN: 3, time: '1 día',
            photo: 'img/glaciar-agujas-s.webp', season: 'Julio a septiembre, según la nieve',
            desc: 'La salida de esquí más cercana al pueblo: se sale caminando desde el Centro de Visitantes y se esquía por las lomas con vista al Fitz Roy y al Torre.',
-           providers: ['sastrugi', 'cordada']}
+           providers: []}
   },
 
   // ascensiones a las agujas (vías y niveles orientativos)
@@ -48,118 +70,97 @@ window.GUIA = {
     {id: 'fitz', name: 'Fitz Roy', alt: 3405, lon: -73.0432, lat: -49.2712, route: 'Franco-Argentina, por la Brecha de los Italianos',
      time: '3 a 5 días', level: 'Técnica alta · roca y hielo', approach: 'fitzapr', photo: 'img/alpinismo-s.webp',
      desc: 'La cumbre más alta del macizo. Se aproxima desde Río Blanco por Paso Superior hasta la Brecha de los Italianos, y desde ahí por roca.',
-     providers: ['hieloroca', 'norte']},
+     providers: []},
     {id: 'torre', name: 'Cerro Torre', alt: 3128, lon: -73.0992, lat: -49.2919, route: 'Vía de los Ragni, cara oeste',
      time: '5 a 7 días', level: 'Experta · hielo y hongos de escarcha', photo: 'img/torre-s.webp',
      desc: 'Una de las cumbres más difíciles del mundo. La vía clásica sube por la cara oeste, entre hongos de hielo, con una aproximación larga por el glaciar.',
-     providers: ['norte']},
+     providers: []},
     {id: 'poincenot', name: 'Poincenot', alt: 3002, lon: -73.0398, lat: -49.2805, route: 'Whillans-Cochrane',
      time: '2 a 3 días', level: 'Técnica · nieve, hielo y roca', photo: 'img/glaciar-agujas-s.webp',
      desc: 'La aguja vecina del Fitz Roy. La vía clásica combina una canaleta de nieve y hielo con largos de roca.',
-     providers: ['hieloroca', 'cordada']},
+     providers: []},
     {id: 'guillaumet', name: 'Guillaumet', alt: 2574, lon: -73.0330, lat: -49.2609, route: 'Comesaña-Fonrouge',
      time: '2 días', level: 'Técnica · roca', photo: 'img/alpinismo-s.webp',
      desc: 'La puerta de entrada al alpinismo en el macizo: la aguja más accesible del cordón del Fitz Roy, con vista al hielo continental.',
-     providers: ['cordada', 'altura', 'hieloroca']},
+     providers: []},
     {id: 'saintex', name: 'Saint-Exupéry', alt: 2558, lon: -73.0388, lat: -49.2882, route: 'Chiaro di Luna',
      time: '2 a 3 días', level: 'Técnica alta · roca', photo: 'img/cumbre-s.webp',
      desc: 'Una de las líneas de roca más lindas de la zona, larga y sostenida, sobre el glaciar de la Laguna Sucia.',
-     providers: ['norte', 'cordada']}
+     providers: []}
   ],
 
-  // Guías y agencias que ofrecen las rutas (ficticios)
-  providers: {
-    huella:    {name: 'Huella Austral Expediciones', type: 'Agencia de trekking', blurb: 'Salidas diarias en grupos chicos, con vianda y bastones incluidos.',
-                prices: {tres: 'USD 95', torre: 'USD 85'}},
-    sastrugi:  {name: 'Sastrugi Esquí de Montaña', type: 'Guías de esquí de travesía', blurb: 'Salidas de esquí de travesía con equipo de avalanchas (DVA, pala y sonda) incluido.',
-                prices: {solo: 'USD 780', pliegue: 'USD 160'}},
-    cordada:   {name: 'Cordada Sur', type: 'Guías de montaña', blurb: 'Equipo de guías de montaña. Salidas privadas o en grupo.',
-                prices: {tres: 'USD 120', huemul: 'USD 1.150', pliegue: 'USD 190', poincenot: 'USD 1.900', guillaumet: 'USD 1.100', saintex: 'USD 2.100'}},
-    mochila:   {name: 'Mochila Liviana', type: 'Guía de trekking', blurb: 'Salida al amanecer con frontales para llegar con la primera luz.',
-                prices: {tres: 'USD 110'}},
-    pasolento: {name: 'Paso Lento Trekking', type: 'Guía de trekking', blurb: 'Ritmo tranquilo, pensado para familias y primeras caminatas largas.',
-                prices: {torre: 'USD 75'}},
-    hieloroca: {name: 'Hielo y Roca', type: 'Guías UIAGM/IFMGA', blurb: 'Travesías con porteo, carpas de expedición y equipo técnico incluido.',
-                prices: {huemul: 'USD 1.290', hielo: 'USD 3.600', fitz: 'USD 4.800', poincenot: 'USD 2.200', guillaumet: 'USD 1.250'}},
-    altura:    {name: 'Altura Guías', type: 'Guías de montaña', blurb: 'Travesías de varios días con campamentos armados.',
-                prices: {huemul: 'USD 980', cuadrado: 'USD 520', solo: 'USD 850', guillaumet: 'USD 1.150'}},
-    norte:     {name: 'Norte Patagónico Guías', type: 'Guías UIAGM/IFMGA', blurb: 'Expediciones técnicas y alpinismo en el macizo.',
-                prices: {cuadrado: 'USD 640', hielo: 'USD 3.900', fitz: 'USD 5.200', torre: 'USD 7.500', saintex: 'USD 2.400'}}
+  // Guías y agencias: id: {name, type, blurb, web, wa, prices: {<ruta o cumbre>: 'USD 95'}}; después se suma el id en `providers` de la ruta
+  providers: {},
+
+  // Lugares del pueblo. generic: servicio público, sin botones de comercio. Ubicaciones de OpenStreetMap.
+  // Un comercio lleva además: price, wa (solo números), web, photo.
+  places: [
+    {id: 'guardaparques', cat: 'servicios', kind: 'Guardaparques', name: 'Centro de Visitantes · Guardaparques', lon: -72.88136, lat: -49.33754,
+     addr: 'Entrada del pueblo', hours: '9 a 17 h (confirmar en temporada baja)',
+     desc: 'Estado de los senderos y registro de travesías.', generic: true},
+    {id: 'terminal', cat: 'servicios', kind: 'Terminal de ómnibus', name: 'Terminal de ómnibus', lon: -72.88289, lat: -49.33360,
+     addr: 'Entrada del pueblo', desc: 'Llegada y salida de los micros a El Calafate.', generic: true},
+    {id: 'salud', cat: 'servicios', kind: 'Salud', name: 'Puesto sanitario', lon: -72.88585, lat: -49.33341,
+     desc: 'Atención primaria. Emergencias en montaña: avisar también a guardaparques.', generic: true},
+    {id: 'cajero', cat: 'servicios', kind: 'Cajero automático', name: 'Cajero del banco', lon: -72.88558, lat: -49.33190,
+     desc: 'Puede quedarse sin efectivo en temporada alta: conviene llegar al pueblo con algo encima.', generic: true},
+    {id: 'cajero-terminal', cat: 'servicios', kind: 'Cajero automático', name: 'Cajero de la terminal', lon: -72.88313, lat: -49.33371,
+     addr: 'Terminal de ómnibus', desc: 'Puede quedarse sin efectivo en temporada alta.', generic: true},
+    {id: 'nafta', cat: 'servicios', kind: 'Estación de servicio', name: 'Estación de servicio', lon: -72.87101, lat: -49.33930,
+     addr: 'Ruta 23, entrada del pueblo', desc: 'Cargá antes de salir a Lago del Desierto.', generic: true},
+    {id: 'policia', cat: 'servicios', kind: 'Policía', name: 'Comisaría', lon: -72.88873, lat: -49.32759, generic: true}
+  ],
+
+  // Álbum de figuritas: se ganan llegando al lugar con el GPS. Todos los puntos son lugares reales de OpenStreetMap.
+  // r: a cuántos metros vale; ruta/cumbre: la ficha que explica cómo llegar; x: extra (no cuenta para completar);
+  // t: de temporada [desde, hasta, texto]; mira: a qué cerro apunta el dibujo. Después de cambiar algo: python tools/album.py <carpeta>
+  album: {
+    secs: [
+      {id: 'lagunas', name: 'Lagunas y cascadas'}, {id: 'miradores', name: 'Miradores'},
+      {id: 'campamentos', name: 'Campamentos y refugios'}, {id: 'cumbres', name: 'Cumbres y pasos'}
+    ],
+    figs: [
+      {id: 'lag-tres', s: 'lagunas', name: 'Laguna de los Tres', ll: [-72.98572, -49.27979], r: 350, ruta: 'tres', mira: [-73.0432, -49.2712]},
+      {id: 'lag-capri', s: 'lagunas', name: 'Laguna Capri', ll: [-72.93130, -49.30330], r: 400, ruta: 'tres', mira: [-73.0432, -49.2712]},
+      {id: 'lag-torre', s: 'lagunas', name: 'Laguna Torre', ll: [-72.98893, -49.33010], r: 350, ruta: 'torre', mira: [-73.0992, -49.2919]},
+      {id: 'lag-madre', s: 'lagunas', name: 'Laguna Madre', ll: [-72.95230, -49.29548], r: 400, ruta: 'madre', mira: [-73.0432, -49.2712]},
+      {id: 'lag-hija', s: 'lagunas', name: 'Laguna Hija', ll: [-72.95008, -49.30567], r: 350, ruta: 'madre'},
+      {id: 'lag-desierto', s: 'lagunas', name: 'Lago del Desierto', ll: [-72.89094, -49.08284], r: 500, ruta: 'desierto'},
+      {id: 'chorrillo', s: 'lagunas', tono: 'cascadas', name: 'Chorrillo del Salto', ll: [-72.90771, -49.29552], r: 150, ruta: 'chorrillo'},
+
+      {id: 'condores', s: 'miradores', name: 'Mirador de los Cóndores', ll: [-72.88036, -49.33952], r: 150, ruta: 'condores', mira: [-73.0432, -49.2712]},
+      {id: 'aguilas', s: 'miradores', name: 'Mirador de las Águilas', ll: [-72.87099, -49.35033], r: 150, ruta: 'aguilas'},
+      {id: 'mir-vueltas', s: 'miradores', name: 'Mirador Río de las Vueltas', ll: [-72.89873, -49.31652], r: 150, ruta: 'tres'},
+      {id: 'mir-fitz', s: 'miradores', name: 'Mirador Fitz Roy', ll: [-72.92007, -49.30023], r: 200, ruta: 'mfitz', mira: [-73.0432, -49.2712]},
+      {id: 'margarita', s: 'miradores', name: 'Mirador Cascada Margarita', ll: [-72.90435, -49.33610], r: 150, ruta: 'torre'},
+      {id: 'mir-torre', s: 'miradores', name: 'Mirador del Torre', ll: [-72.92710, -49.33278], r: 200, ruta: 'torre', mira: [-73.0992, -49.2919]},
+      {id: 'maestri', s: 'miradores', name: 'Mirador Maestri', ll: [-73.00176, -49.31820], r: 200, ruta: 'maestri', mira: [-73.0992, -49.2919]},
+      {id: 'piedras-blancas', s: 'miradores', name: 'Mirador Piedras Blancas', ll: [-72.94976, -49.26461], r: 200, ruta: 'pilar', mira: [-73.0076, -49.2624]},
+
+      {id: 'poincenot', s: 'campamentos', name: 'Campamento Poincenot', ll: [-72.96091, -49.28123], r: 250, ruta: 'tres', mira: [-73.0432, -49.2712]},
+      {id: 'agostini', s: 'campamentos', name: 'Campamento De Agostini', ll: [-72.98650, -49.32600], r: 250, ruta: 'torre', mira: [-73.0992, -49.2919]},
+      {id: 'fraile', s: 'campamentos', name: 'Piedra del Fraile', ll: [-73.01365, -49.22744], r: 250, ruta: 'cuadrado'},
+
+      {id: 'pliegue', s: 'cumbres', name: 'Loma del Pliegue Tumbado', ll: [-72.96752, -49.35944], alt: 1520, r: 200, ruta: 'loma', mira: [-73.0700, -49.2800]},
+
+      {id: 'toro', s: 'campamentos', x: 1, name: 'Campamento Laguna Toro', ll: [-73.04050, -49.38517], r: 300, ruta: 'huemul'},
+      {id: 'viento-camp', s: 'campamentos', x: 1, name: 'Refugio Paso del Viento', ll: [-73.10668, -49.42576], r: 250, ruta: 'huemul'},
+      {id: 'temp', s: 'campamentos', x: 1, name: 'Bahía de los Témpanos', ll: [-72.98606, -49.48005], r: 350, ruta: 'huemul'},
+      {id: 'paso-viento', s: 'cumbres', x: 1, name: 'Paso del Viento', ll: [-73.11361, -49.39618], alt: 1428, r: 200, ruta: 'huemul'},
+      {id: 'paso-huemul', s: 'cumbres', x: 1, name: 'Paso Huemul', ll: [-73.01469, -49.48623], alt: 1012, r: 200, ruta: 'huemul'},
+      {id: 'paso-cuadrado', s: 'cumbres', x: 1, name: 'Paso del Cuadrado', ll: [-73.03890, -49.24806], r: 200, ruta: 'cuadrado', mira: [-73.0432, -49.2712]},
+      {id: 'paso-marconi', s: 'cumbres', x: 1, name: 'Paso Marconi', ll: [-73.14414, -49.18585], alt: 1517, r: 300, ruta: 'hielo'},
+      {id: 'cer-solo', s: 'cumbres', x: 1, name: 'Cerro Solo', ll: [-73.02771, -49.34291], alt: 2121, r: 200, ruta: 'solo', mira: [-73.0992, -49.2919]},
+      {id: 'cer-fitz', s: 'cumbres', x: 1, name: 'Fitz Roy', ll: [-73.0432, -49.2712], alt: 3405, r: 150, cumbre: 'fitz'},
+      {id: 'cer-torre', s: 'cumbres', x: 1, name: 'Cerro Torre', ll: [-73.0992, -49.2919], alt: 3128, r: 150, cumbre: 'torre'},
+      {id: 'cer-poincenot', s: 'cumbres', x: 1, name: 'Poincenot', ll: [-73.0398, -49.2805], alt: 3002, r: 150, cumbre: 'poincenot'},
+      {id: 'cer-guillaumet', s: 'cumbres', x: 1, name: 'Guillaumet', ll: [-73.0330, -49.2609], alt: 2574, r: 150, cumbre: 'guillaumet'},
+      {id: 'cer-saintex', s: 'cumbres', x: 1, name: 'Saint-Exupéry', ll: [-73.0388, -49.2882], alt: 2558, r: 150, cumbre: 'saintex'},
+
+      {id: 'lengas', s: 'miradores', tono: 'otono', x: 1, name: 'Las lengas en otoño', ll: [-72.96091, -49.28123], r: 2500, ruta: 'tres', mira: [-73.0432, -49.2712], t: ['03-25', '04-30', 'de fines de marzo a fines de abril']}
+    ]
   },
 
-  // Lugares del pueblo (ficticios; servicios públicos con nombre genérico y ubicación aproximada)
-  places: [
-    {id: 'tres-lenguas', cat: 'dormir', kind: 'Hostel', name: 'Hostel Tres Lenguas', lon: -72.89030, lat: -49.32620,
-     addr: 'Av. San Martín', price: 'Cama en compartida desde USD 25', hours: 'Recepción 24 h',
-     desc: 'Habitaciones compartidas y privadas, cocina común y guardado de equipo para los que salen de travesía.'},
-    {id: 'nire-bajo', cat: 'dormir', kind: 'Cabañas', name: 'Cabañas Ñire Bajo', lon: -72.89440, lat: -49.32500,
-     addr: 'Las Loicas', price: 'Cabaña para 4 desde USD 110', hours: 'Check-in desde las 14 h',
-     desc: 'Cuatro cabañas de madera con cocina equipada y vista al Fitz Roy desde el deck.'},
-    {id: 'piedra-lenta', cat: 'dormir', kind: 'Hostería', name: 'Hostería Piedra Lenta', lon: -72.89219, lat: -49.32967,
-     addr: 'Los Huemules', price: 'Doble con desayuno desde USD 140', hours: 'Recepción 7 a 23 h',
-     desc: 'Hostería familiar con desayuno casero y vianda para el sendero por encargo.'},
-    {id: 'camping-vueltas', cat: 'dormir', kind: 'Camping', name: 'Camping Las Vueltas', lon: -72.89150, lat: -49.32350,
-     addr: 'Salida norte del pueblo', price: 'Parcela por persona desde USD 12', hours: 'Todo el día',
-     desc: 'Parcelas con reparo, quincho cerrado, duchas calientes y lugar para secar la ropa.'},
-
-    {id: 'fonda-arriero', cat: 'comer', kind: 'Restaurante', name: 'Fonda del Arriero', lon: -72.88780, lat: -49.32840,
-     addr: 'Av. San Martín', price: 'Principales desde USD 18', hours: '12 a 15 h y 19:30 a 23:30 h',
-     desc: 'Cordero al asador, guisos de montaña y pastas caseras.'},
-    {id: 'tirolesa', cat: 'comer', kind: 'Cervecería', name: 'Cervecería Tirolesa', lon: -72.88677, lat: -49.33195,
-     addr: 'Av. Lago del Desierto', price: 'Pinta desde USD 5', hours: '17 a 01 h',
-     desc: 'Cerveza artesanal hecha en el pueblo, picadas y la pizarra con el pronóstico del día siguiente.'},
-    {id: 'doble-nudo', cat: 'comer', kind: 'Café', name: 'Café Doble Nudo', lon: -72.88758, lat: -49.33143,
-     addr: 'Av. Antonio Rojo', price: 'Café y torta desde USD 6', hours: '7 a 20 h',
-     desc: 'Abre temprano para los que salen al sendero: café de especialidad y viandas para llevar.'},
-    {id: 'la-huella', cat: 'comer', kind: 'Panadería', name: 'Panadería La Huella', lon: -72.88989, lat: -49.33090,
-     addr: 'Cerro Solo', price: 'Medialunas por docena desde USD 7', hours: '6:30 a 21 h',
-     desc: 'Pan de masa madre, facturas y alfajores de calafate.'},
-
-    {id: 'equipo-vertical', cat: 'servicios', kind: 'Alquiler de equipo', name: 'Equipo Vertical', lon: -72.89189, lat: -49.32654,
-     addr: 'Lionel Terray', price: 'Carpa desde USD 12 por día', hours: '8 a 21 h',
-     desc: 'Carpas, bolsas de dormir, crampones, piquetas y botas. Reserva online y retiro el día anterior.'},
-    {id: 'ruta23', cat: 'servicios', kind: 'Transfer a El Calafate', name: 'Traslados Ruta 23', lon: -72.88383, lat: -49.33372,
-     addr: 'Terminal de ómnibus', price: 'Combi a El Calafate desde USD 40', hours: 'Salidas 8, 13 y 18 h',
-     desc: 'Combis diarias a El Calafate y al aeropuerto. También traslados al río Eléctrico y Lago del Desierto.'},
-    {id: 'cajero', cat: 'servicios', kind: 'Cajero automático', name: 'Cajero automático', lon: -72.88558, lat: -49.33190,
-     addr: 'Av. Lago del Desierto', price: '', hours: '24 h (puede quedarse sin efectivo en temporada alta)',
-     desc: 'Conviene llegar al pueblo con efectivo.', generic: true},
-    {id: 'nafta', cat: 'servicios', kind: 'Estación de servicio', name: 'Estación de servicio', lon: -72.87101, lat: -49.33930,
-     addr: 'Ruta 23, entrada del pueblo', price: '', hours: 'Horario a confirmar',
-     desc: 'Única estación del pueblo. Cargá antes de salir a Lago del Desierto.', generic: true},
-    {id: 'farmacia', cat: 'servicios', kind: 'Farmacia', name: 'Farmacia del Valle', lon: -72.88410, lat: -49.33040,
-     addr: 'Piedra Buena', price: '', hours: '9 a 13 h y 16 a 21 h',
-     desc: 'Botiquín de montaña, protector solar y ampollas para las primeras caminatas.'},
-    {id: 'salud', cat: 'servicios', kind: 'Salud', name: 'Puesto sanitario', lon: -72.88950, lat: -49.33260,
-     addr: 'Ubicación aproximada', price: '', hours: 'Guardia 24 h',
-     desc: 'Atención primaria y guardia. Emergencias en montaña: avisar también a guardaparques.', generic: true},
-    {id: 'guardaparques', cat: 'servicios', kind: 'Guardaparques', name: 'Centro de Visitantes · Guardaparques', lon: -72.88000, lat: -49.33760,
-     addr: 'Entrada del pueblo (ubicación aproximada)', price: '', hours: 'Horario a confirmar',
-     desc: 'Estado de los senderos, registro de travesías y charlas para visitantes.', generic: true}
-  ],
-
-  // Descuentos de ejemplo para el cupón (los reales se acuerdan con cada comercio).
-  // pct: porcentaje; es/en: en qué se aplica. Lugares y prestadores sin entrada no tienen cupón.
-  deals: {
-    'tres-lenguas':    {pct: 10, es: 'en la estadía', en: 'off your stay'},
-    'nire-bajo':       {pct: 10, es: 'en la estadía', en: 'off your stay'},
-    'piedra-lenta':    {pct: 8,  es: 'en la estadía', en: 'off your stay'},
-    'camping-vueltas': {pct: 15, es: 'en la parcela', en: 'off your pitch'},
-    'fonda-arriero':   {pct: 10, es: 'en la cuenta', en: 'off the bill'},
-    'tirolesa':        {pct: 15, es: 'en la primera pinta', en: 'off your first pint'},
-    'doble-nudo':      {pct: 10, es: 'en la vianda para el sendero', en: 'off your trail lunch'},
-    'la-huella':       {pct: 10, es: 'en la compra', en: 'off your purchase'},
-    'equipo-vertical': {pct: 15, es: 'en el alquiler', en: 'off the rental'},
-    'ruta23':          {pct: 5,  es: 'en el pasaje', en: 'off the ticket'},
-    'farmacia':        {pct: 5,  es: 'en el botiquín de montaña', en: 'off a first-aid kit'},
-    // guías y agencias: el descuento vale para cualquiera de sus salidas
-    huella:    {pct: 10, es: 'en la salida', en: 'off the trip'},
-    sastrugi:  {pct: 5,  es: 'en la salida', en: 'off the trip'},
-    cordada:   {pct: 5,  es: 'en la salida', en: 'off the trip'},
-    mochila:   {pct: 10, es: 'en la salida', en: 'off the trip'},
-    pasolento: {pct: 10, es: 'en la salida', en: 'off the trip'},
-    hieloroca: {pct: 5,  es: 'en la salida', en: 'off the trip'},
-    altura:    {pct: 5,  es: 'en la salida', en: 'off the trip'},
-    norte:     {pct: 5,  es: 'en la salida', en: 'off the trip'}
-  }
+  // Descuentos acordados con cada comercio o guía: id: {pct: 10, es: 'en la estadía', en: 'off your stay'}
+  deals: {}
 };

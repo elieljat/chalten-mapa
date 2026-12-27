@@ -11,7 +11,7 @@ def digest(paths):
 localv = digest(sorted(p for f in ('dem', 'granite') for p in (d/f).rglob('*') if p.is_file()))
 
 subs = {'__ROUTES__': rd('routes.geojson'), '__DEMINDEX__': rd('dem/index.json'), '__GRANITEINDEX__': rd('granite/index.json'),
-        '__STATS__': rd('route-stats.json'), '__EXTRA__': rd('extra.geojson'), '__LOCALV__': localv}
+        '__STATS__': rd('route-stats.json'), '__EXTRA__': rd('extra.geojson'), '__ALBUM__': rd('album.json'), '__LOCALV__': localv}
 for src, out in [('template.html', 'index.html'), ('guia-template.html', 'guia.html')]:
     html = rd(src)
     for k, v in subs.items(): html = html.replace(k, v)
@@ -27,11 +27,11 @@ print('ok sw.js', shellv, localv)
 import json, subprocess
 from html import escape
 BASE = 'https://elieljat.github.io/chalten-mapa/'
-places = json.loads(subprocess.run(['node', '-e', "globalThis.window={};require('./data.js');console.log(JSON.stringify(window.GUIA.places.filter(p=>!p.generic).map(p=>({...p,deal:window.GUIA.deals[p.id]}))))"],
+places = json.loads(subprocess.run(['node', '-e', "globalThis.window={};require('./data.js');console.log(JSON.stringify(window.GUIA.places.filter(p=>!p.generic).map(p=>({...p,deal:(window.GUIA.deals||{})[p.id]}))))"],
                                    cwd=d, capture_output=True, check=True, encoding='utf-8').stdout)
 for p in places:
-    title = f"{p['name']} · El Chaltén en 3D (ejemplo)"
-    desc = (f"{p['deal']['pct']}% {p['deal']['es']}. " if p.get('deal') else '') + p['desc']
+    title = f"{p['name']} · El Chaltén en 3D"
+    desc = (f"{p['deal']['pct']}% {p['deal']['es']}. " if p.get('deal') else '') + p.get('desc', '')
     to = f"../../guia.html#l={p['id']}"
     f = d/'l'/p['id']/'index.html'; f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(f'''<!DOCTYPE html>

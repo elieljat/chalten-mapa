@@ -312,6 +312,7 @@ html.loading #photo img{animation-play-state:paused}
 <script>
 {
 const ROUTES = __ROUTES__;
+ROUTES.features = ROUTES.features.filter(f => ['tres','torre','huemul','cuadrado','hielo'].includes(f.properties.id));   // the rest are only for the guide
 const Q = location.search, QP = new URLSearchParams(Q);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = matchMedia('(max-width:700px)').matches;

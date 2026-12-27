@@ -11,17 +11,31 @@ window.GUIA_EN = {
            desc: 'The Fitz Roy classic: lenga forest, Laguna Capri and a steep last kilometre up to the lake at the foot of the wall.'},
     torre: {dif: 'Medium', time: '6–8 h round trip',
            desc: 'Up the Fitz Roy river valley to the lake and the Grande glacier, with Cerro Torre straight ahead on a clear day.'},
-    huemul: {name: 'Huemul Circuit', dif: 'Hard', time: '4 days',
+    loma: {dif: 'Medium-hard', time: '7–8 h round trip', desc: 'From the Visitor Center through steppe and forest to a rounded, windy summit: the one viewpoint with both Fitz Roy and Cerro Torre in sight.', note: 'Yellow stakes mark the last stretch. Go on a clear day with little wind.'},
+    maestri: {dif: 'Medium', time: '1 h one way from the lake', desc: 'Continues from Laguna Torre along the moraine until you face the Grande glacier. Very exposed to the wind.', note: 'Distance is counted from Laguna Torre.'},
+    mfitz: {dif: 'Medium', time: '1 h 30 from town', desc: 'The other branch of the Laguna de los Tres trail: at the fork, take this viewpoint instead of Laguna Capri. Many go up one way and down the other.', note: 'Distance covers only this stretch, between the two forks.'},
+    madre: {dif: 'Medium', time: '2 h 30 from trail to trail', desc: 'Links the Laguna Torre and Fitz Roy trails along both lakes, so you can do the two valleys without going back to town.', note: 'Distance covers only the link: add the walk from town.'},
+    pilar: {name: 'El Pilar and Piedras Blancas', dif: 'Medium', time: '2 h to Poincenot', desc: 'The northern way in: from Hostería El Pilar through forest, past the Piedras Blancas glacier viewpoint, to Poincenot, where the climb to Laguna de los Tres begins.', note: 'You get to El Pilar by transfer, along route 41.'},
+    chorrillo: {dif: 'Easy', time: '40 min one way', desc: 'A 20-metre waterfall in the forest, almost flat all the way. You can also drive there on route 41 and walk 10 minutes from the car park.'},
+    condores: {dif: 'Easy', time: '45 min one way', desc: 'The shortest walk from town: a view of El Chaltén, the Río de las Vueltas and the whole range.'},
+    aguilas: {dif: 'Easy', time: '1 h one way', desc: 'Starts on the same trail as Los Cóndores and looks the other way: the steppe and Lake Viedma.'},
+    desierto: {dif: 'Medium', time: '6 h to the north end', desc: 'Follows the lake through the forest, from the south end to the north end.', note: 'The south end is 37 km from town on route 41. Check beforehand how you will get back.'},
+    huemul: {note: 'You must register at the Park Visitor Center before setting out.', name: 'Huemul Circuit', dif: 'Hard', time: '4 days',
            desc: 'Four-day traverse: Laguna Toro, the Río Túnel crossing on a zip line, Paso del Viento facing the ice cap, Paso Huemul and down to Lake Viedma.'},
     cuadrado: {dif: 'Hard', time: '2–3 days (to be confirmed)',
            desc: 'From Río Eléctrico via Piedra del Fraile up to Paso del Cuadrado, facing the north side of Fitz Roy.'},
-    hielo: {name: 'Ice Cap Circuit', dif: 'Expert', time: '7–10 days',
+    hielo: {note: 'You must register at the Park Visitor Center before setting out.', name: 'Ice Cap Circuit', dif: 'Expert', time: '7–10 days',
            desc: 'Expedition on the Southern Patagonian Ice Field: Paso Marconi, the plateau and back over Paso del Viento. Roped up, with a UIAGM/IFMGA guide.'},
     solo: {dif: 'Hard · glacier', time: '2–3 days', season: 'July to October, snow permitting',
            desc: 'Along the Laguna Torre trail, then on skis up the Cerro Solo glacier with Cerro Torre in front. Long run down toward the Fitz Roy valley.',
            note: 'The last stretch, from Laguna Torre to the summit, is drawn approximately.'},
     pliegue: {dif: 'Medium', time: '1 day', season: 'July to September, snow permitting',
            desc: 'The closest ski tour to town: walk out from the Visitor Center and ski the rolling hills facing Fitz Roy and Cerro Torre.'}
+  },
+
+  album: {
+    secs: [{id: 'lagunas', name: 'Lakes and waterfalls'}, {id: 'miradores', name: 'Viewpoints'}, {id: 'campamentos', name: 'Camps and huts'}, {id: 'cumbres', name: 'Summits and passes'}],
+    figs: [{id: 'lengas', name: 'Lengas in autumn', t: ['03-25', '04-30', 'from late March to late April']}]
   },
 
   summits: [
@@ -37,47 +51,13 @@ window.GUIA_EN = {
      desc: 'One of the finest rock lines in the area, long and sustained, above the Laguna Sucia glacier.'}
   ],
 
-  providers: {
-    huella:    {type: 'Trekking agency', blurb: 'Daily departures in small groups, packed lunch and poles included.'},
-    sastrugi:  {type: 'Ski touring guides', blurb: 'Ski tours with avalanche gear (beacon, shovel and probe) included.'},
-    cordada:   {type: 'Mountain guides', blurb: 'A team of mountain guides. Private or group trips.'},
-    mochila:   {type: 'Trekking guide', blurb: 'Sunrise departures with headlamps, to arrive with the first light.'},
-    pasolento: {type: 'Trekking guide', blurb: 'A relaxed pace, designed for families and first long hikes.'},
-    hieloroca: {type: 'UIAGM/IFMGA guides', blurb: 'Traverses with porters, expedition tents and technical gear included.'},
-    altura:    {type: 'Mountain guides', blurb: 'Multi-day traverses with camps already set up.'},
-    norte:     {type: 'UIAGM/IFMGA guides', blurb: 'Technical expeditions and alpine climbing in the massif.'}
-  },
-
   places: [
-    {id: 'tres-lenguas', kind: 'Hostel', price: 'Dorm bed from USD 25', hours: 'Reception 24 h',
-     desc: 'Dorms and private rooms, a shared kitchen and gear storage for those heading out on a traverse.'},
-    {id: 'nire-bajo', kind: 'Cabins', price: 'Cabin for 4 from USD 110', hours: 'Check-in from 2 pm',
-     desc: 'Four wooden cabins with a full kitchen and a view of Fitz Roy from the deck.'},
-    {id: 'piedra-lenta', kind: 'Inn', price: 'Double with breakfast from USD 140', hours: 'Reception 7 am–11 pm',
-     desc: 'Family-run inn with a homemade breakfast and trail lunches on request.'},
-    {id: 'camping-vueltas', kind: 'Campground', addr: 'North end of town', price: 'Pitch from USD 12 per person', hours: 'All day',
-     desc: 'Sheltered pitches, an enclosed cooking hut, hot showers and a place to dry your clothes.'},
-    {id: 'fonda-arriero', kind: 'Restaurant', price: 'Mains from USD 18', hours: '12–3 pm and 7:30–11:30 pm',
-     desc: 'Spit-roasted lamb, mountain stews and homemade pasta.'},
-    {id: 'tirolesa', kind: 'Brewpub', price: 'Pint from USD 5', hours: '5 pm–1 am',
-     desc: "Craft beer brewed in town, sharing boards and a chalkboard with tomorrow's forecast."},
-    {id: 'doble-nudo', kind: 'Café', price: 'Coffee and cake from USD 6', hours: '7 am–8 pm',
-     desc: 'Opens early for hikers: specialty coffee and lunches to take on the trail.'},
-    {id: 'la-huella', kind: 'Bakery', price: 'A dozen medialunas from USD 7', hours: '6:30 am–9 pm',
-     desc: 'Sourdough bread, pastries and calafate alfajores.'},
-    {id: 'equipo-vertical', kind: 'Gear rental', price: 'Tent from USD 12 per day', hours: '8 am–9 pm',
-     desc: 'Tents, sleeping bags, crampons, ice axes and boots. Book online and pick up the day before.'},
-    {id: 'ruta23', kind: 'Shuttle to El Calafate', addr: 'Bus terminal', price: 'Van to El Calafate from USD 40', hours: 'Departures 8 am, 1 pm and 6 pm',
-     desc: 'Daily vans to El Calafate and the airport. Also transfers to Río Eléctrico and Lago del Desierto.'},
-    {id: 'cajero', kind: 'ATM', name: 'ATM', hours: '24 h (may run out of cash in high season)',
-     desc: 'Best to arrive in town with cash.'},
-    {id: 'nafta', kind: 'Gas station', name: 'Gas station', addr: 'Route 23, town entrance', hours: 'Hours to be confirmed',
-     desc: 'The only gas station in town. Fill up before heading to Lago del Desierto.'},
-    {id: 'farmacia', kind: 'Pharmacy', hours: '9 am–1 pm and 4–9 pm',
-     desc: 'Mountain first-aid kits, sunscreen and blister care for the first hikes.'},
-    {id: 'salud', kind: 'Health', name: 'Health post', addr: 'Approximate location', hours: '24 h emergency care',
-     desc: 'Primary care and emergencies. For mountain emergencies, also notify the park rangers.'},
-    {id: 'guardaparques', kind: 'Park rangers', name: 'Visitor Center · Park rangers', addr: 'Town entrance (approximate location)', hours: 'Hours to be confirmed',
-     desc: 'Trail conditions, traverse registration and talks for visitors.'}
+    {id: 'guardaparques', kind: 'Park rangers', name: 'Visitor Center · Park rangers', addr: 'Town entrance', hours: '9 am–5 pm (check in low season)', desc: 'Trail conditions and trek registration.'},
+    {id: 'terminal', kind: 'Bus terminal', name: 'Bus terminal', addr: 'Town entrance', desc: 'Buses to and from El Calafate.'},
+    {id: 'salud', kind: 'Health', name: 'Health post', desc: 'Primary care. For mountain emergencies, also notify the park rangers.'},
+    {id: 'cajero', kind: 'ATM', name: 'Bank ATM', desc: 'May run out of cash in high season: arrive in town with some on you.'},
+    {id: 'cajero-terminal', kind: 'ATM', name: 'Bus terminal ATM', addr: 'Bus terminal', desc: 'May run out of cash in high season.'},
+    {id: 'nafta', kind: 'Gas station', name: 'Gas station', addr: 'Route 23, town entrance', desc: 'Fill up before heading to Lago del Desierto.'},
+    {id: 'policia', kind: 'Police', name: 'Police station'}
   ]
 };
