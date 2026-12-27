@@ -1,8 +1,8 @@
 // Service worker: keeps the guide working without signal.
-// Pages and data: served from the cache at once, refreshed in the background (revalidated, so the HTTP cache never hands back a stale copy).
+// Pages and data: network first (revalidated), saved copy when there is no signal.
 // Relief, granite and libraries: cache first (they never change for a given build).
 // Satellite: saved as the person looks at the map, up to SAT_MAX tiles.
-const SHELL = 'chalten-shell-a40544c21f';
+const SHELL = 'chalten-shell-1b14250994';
 const LOCAL = 'chalten-local-9be27e0fec';     // our sculpted relief and granite tiles
 const DEM = 'chalten-dem';                     // Mapterhorn relief, same URLs every build
 const SAT = 'chalten-sat';
@@ -44,12 +44,14 @@ async function trimSat(c) {
   } finally { trimming = false; }
 }
 
-async function staleWhileRevalidate(e, req) {
+// The new version when there is signal; the saved one if there is none or it takes longer than 3 seconds.
+async function networkFirst(e, req) {
   const c = await caches.open(SHELL);
-  const hit = await c.match(req, {ignoreSearch: true, ignoreVary: true});
   const net = fetch(req.url, {cache: 'no-cache'}).then(res => { if (res.ok) c.put(req.url.split('?')[0], res.clone()); return res; });
-  if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-  return net;
+  const saved = () => c.match(req, {ignoreSearch: true, ignoreVary: true});
+  e.waitUntil(net.catch(() => {}));
+  const res = await Promise.race([net.catch(() => null), new Promise(r => setTimeout(r, 3000))]);
+  return res && res.ok ? res : (await saved()) || net;
 }
 
 self.addEventListener('fetch', e => {
@@ -61,5 +63,5 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'tiles.mapterhorn.com') return e.respondWith(cacheFirst(req, DEM));
   if (same && /\/(dem|granite)\//.test(u.pathname)) return e.respondWith(cacheFirst(req, LOCAL));
   if (/^(unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname)) return e.respondWith(cacheFirst(req, LIBS));
-  if (same) return e.respondWith(staleWhileRevalidate(e, req));
+  if (same) return e.respondWith(networkFirst(e, req));
 });
