@@ -2,8 +2,8 @@
 
 Maqueta de la web de excursiones y del mapa-guía del pueblo.
 
-- `index.html`: web de excursiones con el mapa 3D que acompaña el scroll.
-- `guia.html`: mapa-guía con capas (trekking, ascensiones, esquí, dormir, comer, servicios).
+- `excursiones.html`: web de excursiones con el mapa 3D que acompaña el scroll.
+- `index.html`: la portada, el mapa-guía con zonas, listas y capas. `guia.html` es la misma página, para los links ya compartidos.
 - `muestra.html`: arma un link privado para mostrarle a un comercio cómo se vería su ficha.
 - `validar.html`: donde el comercio valida los cupones.
 
@@ -20,3 +20,7 @@ Créditos: imágenes satelitales © Esri, Maxar, Earthstar Geographics · reliev
 - Las figuritas están en `album`, en `data.js`. Después de tocarlas: `python tools/album.py <carpeta de trabajo>` (dibuja el horizonte real de cada una).
 - Al terminar, siempre: `python build.py`.
 - Figuritas y fotos quedan en el celular de cada persona. El "Modo prueba" del álbum sirve para mostrarlo sin estar en El Chaltén.
+
+## Zonas
+
+- La barra de abajo sale de `zones`, en `data.js` (inglés en `data-en.js`): centro, zoom, inclinación y rumbo. "Recorrer" pasa por todas en ese orden. Es la misma navegación del mapa de la Comarca.

@@ -11,7 +11,7 @@ const KEEP = [SHELL, LOCAL, DEM, SAT, LIBS];
 const SAT_MAX = 3000;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(['guia.html', 'data.js', 'data-en.js', 'lib/qrcode.js', 'manifest.webmanifest'].map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(['./', 'guia.html', 'data.js', 'data-en.js', 'lib/qrcode.js', 'manifest.webmanifest'].map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

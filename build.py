@@ -12,8 +12,9 @@ localv = digest(sorted(p for f in ('dem', 'granite') for p in (d/f).rglob('*') i
 
 subs = {'__ROUTES__': rd('routes.geojson'), '__DEMINDEX__': rd('dem/index.json'), '__GRANITEINDEX__': rd('granite/index.json'),
         '__STATS__': rd('route-stats.json'), '__EXTRA__': rd('extra.geojson'), '__ALBUM__': rd('album.json'), '__LOCALV__': localv}
-for src, out in [('template.html', 'index.html'), ('guia-template.html', 'guia.html')]:
-    html = rd(src)
+for src, out in [('template.html', 'excursiones.html'), ('guia-template.html', 'index.html'),
+                 ('guia-template.html', 'guia.html')]:
+    html = rd(src)   # guia.html: same page as the cover, so the links already shared keep working
     for k, v in subs.items(): html = html.replace(k, v)
     (d/out).write_text(html, encoding='utf-8')
     print('ok', out, len(html))

@@ -2,7 +2,7 @@
   "name": "El Chaltén · Guía del pueblo",
   "short_name": "Chaltén",
   "lang": "es",
-  "start_url": "guia.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0a141a",

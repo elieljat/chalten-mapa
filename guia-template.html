@@ -12,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="El Chaltén · Guía del pueblo">
 <meta property="og:title" content="El Chaltén en 3D: guía del pueblo">
-<meta property="og:description" content="Senderos, dónde dormir, dónde comer y cupones de descuento, sobre el mapa 3D del Fitz Roy.">
-<meta property="og:url" content="https://elieljat.github.io/chalten-mapa/guia.html">
+<meta property="og:description" content="Senderos, ascensiones, servicios y un álbum de figuritas para completar caminando, sobre el mapa 3D del Fitz Roy.">
+<meta property="og:url" content="https://elieljat.github.io/chalten-mapa/">
 <meta property="og:image" content="https://elieljat.github.io/chalten-mapa/img/compartir.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -250,6 +250,22 @@ body.sheet #view{opacity:0;pointer-events:none}
 .tag.off{background:rgba(147,165,173,.15);color:var(--paper);border-color:rgba(147,165,173,.4)}
 @media (prefers-reduced-motion:reduce){#offline.busy svg{animation:none}}
 @media(min-width:820px){#view{left:20px;bottom:30px}}
+/* ---------- zonas: un clic y el mapa vuela ---------- */
+#zones{position:fixed;z-index:4;left:0;right:0;bottom:calc(10px + var(--safe-b));display:flex;gap:6px;padding:0 12px;overflow-x:auto;scrollbar-width:none;transition:opacity .25s}
+#zones::-webkit-scrollbar{display:none}
+#zones button{flex:none;min-height:44px;padding:0 15px;border-radius:12px;background:rgba(10,20,26,.88);border:1px solid var(--line);font-size:14px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:8px;cursor:pointer}
+#zones button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#zones button:focus-visible,.li:focus-visible,.volver:focus-visible{outline:2px solid var(--sun);outline-offset:-2px}
+#tour svg{width:15px;height:15px}#zones #tour.on{background:var(--sun);color:#1a0b03}
+#view{bottom:calc(64px + var(--safe-b))}.maplibregl-ctrl-bottom-right{bottom:calc(56px + var(--safe-b))!important}
+#hint,#toast{bottom:calc(122px + var(--safe-b))}
+@media(max-width:819px){body.sheet #zones{opacity:0;pointer-events:none}}
+@media(min-width:820px){#zones{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100vw - 32px);bottom:16px;padding:4px;gap:2px;background:rgba(10,20,26,.88);border:1px solid var(--line);border-radius:16px}
+  #zones button{background:transparent;border-color:transparent;min-height:40px;padding:0 12px}#zones #tour{position:sticky;left:0;z-index:1;background:#0e1a21}#zones #tour.on{background:var(--sun)}#view{bottom:78px}.maplibregl-ctrl-bottom-right{bottom:66px!important}#sheet{bottom:78px}}
+.li{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:15px;cursor:pointer}
+.li i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}.li span{flex:1}.li small{color:var(--mute);font-size:13px;white-space:nowrap}
+.volver{border:0;background:none;padding:10px 0 8px;font-size:14px;color:var(--mute);cursor:pointer}
+@media print{.volver{display:none!important}}
 /* ---------- álbum de figuritas ---------- */
 .i{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #albumB{margin-left:auto;align-self:center;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border-radius:11px;background:var(--paper);color:var(--ink);border:0;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
@@ -327,8 +343,8 @@ dialog .btn[disabled]{opacity:.6;cursor:default}
   <button id="rotR" aria-label="Girar el mapa a la derecha"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>
   <button id="offline" aria-label="Guardar el mapa para usar sin señal" title="Guardar para usar sin señal"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg><span class="pct" hidden></span></button>
   <button id="wx" aria-label="Clima de los próximos días" title="Clima"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A5.5 5.5 0 0 0 7 9.5 4.3 4.3 0 0 0 7 18z"/></svg></button>
-  <button id="home"><svg viewBox="0 0 24 24"><path d="M3 20 9 8l4 7 3-5 5 10z"/></svg>Fitz y Torre</button>
 </div>
+<nav id="zones" aria-label="Zonas"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="hint">Tocá una ruta o un punto para ver la ficha</div>
 
@@ -376,7 +392,7 @@ if (EN && window.GUIA_EN) {   // lay the English text over the Spanish data (arr
   document.documentElement.lang = 'en';
   document.title = 'El Chaltén — town guide (prototype)';
   for (const [sel, attr, txt] of [
-    ['#map', 'aria-label', 'Map of El Chaltén'], ['#chips', 'aria-label', 'Map layers'], ['#view', 'aria-label', 'Map view'],
+    ['#map', 'aria-label', 'Map of El Chaltén'], ['#chips', 'aria-label', 'Map layers'], ['#view', 'aria-label', 'Map view'], ['#zones', 'aria-label', 'Areas'],
     ['#brand span', 'text', 'Town guide'], ['#brand .tag', 'text', 'Prototype'], ['#nosignal', 'text', 'No signal'],
     ['#rotL', 'aria-label', 'Rotate the map left'], ['#rotR', 'aria-label', 'Rotate the map right'],
     ['#offline', 'aria-label', 'Save the map for use without signal'], ['#wx', 'aria-label', 'Weather for the next days'], ['#wx', 'title', 'Weather'], ['#offline', 'title', 'Save for use without signal'],
@@ -385,7 +401,6 @@ if (EN && window.GUIA_EN) {   // lay the English text over the Spanish data (arr
     const el = document.querySelector(sel); if (!el) continue;
     attr === 'text' ? el.textContent = txt : el.setAttribute(attr, txt);
   }
-  const h = document.querySelector('#home'); h.lastChild.textContent = 'Fitz & Torre';
 }
 { const b = document.querySelector('#lang'); b.hidden = false;
   b.textContent = EN ? 'ES' : 'EN'; b.setAttribute('aria-label', EN ? 'Ver en español' : 'View in English'); b.lang = EN ? 'es' : 'en';
@@ -508,7 +523,6 @@ const NICE = -62;   // looking west-northwest: Fitz Roy and Cerro Torre side by 
 const rot = d => map.easeTo({bearing: map.getBearing() + d, duration:700});
 document.getElementById('rotL').onclick = () => rot(-45);
 document.getElementById('rotR').onclick = () => rot(45);
-document.getElementById('home').onclick = () => { closeSheet(); fly(c => map.flyTo(c), {...START, padding:{top:0,bottom:0,left:0,right:0}, duration:2200, essential:true}); };
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'bottom-right');
 map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true}, trackUserLocation:true}), 'bottom-right');
 
@@ -541,8 +555,9 @@ function toggle(k) {
   }
   lineFilter(); updateCluster();
   if (current && !state[current.cat]) closeSheet();
-  if (only && TOWN.includes(only)) goTown();
-  else if (only && !document.body.classList.contains('far')) $('#home').onclick();
+  if (only && TOWN.includes(only)) { openList(only); goTown(); }
+  else if (only) { if (!document.body.classList.contains('far')) goZone('todo'); openList(only); }
+  else closeSheet();
   tidySoon();
 }
 function lineFilter() {
@@ -594,7 +609,7 @@ map.on('zoom', setFar);
 // MapLibre 5.6 keeps the ground height of the starting point when it flies over terrain, so a flight from the
 // peaks to the town lands some 400 m too high and off centre. Bring that height down along the way.
 function fly(how, cam) {
-  map.stop();
+  spin = 0; map.stop();
   const from = map.transform.elevation, t0 = performance.now(), ms = still ? 1 : cam.duration;
   map.transformCameraUpdate = ({center}) => {
     const k = still ? 1 : Math.min(1, (performance.now() - t0) / ms), ground = map.queryTerrainElevation(center);
@@ -682,8 +697,8 @@ let current = null;
 const pad = () => mobile()
   ? {top:110, bottom: sheet.classList.contains('open') ? Math.min(sheet.offsetHeight, innerHeight * .56) + 10 : 40, left:20, right:20}
   : {top:120, bottom:60, left:60, right: sheet.classList.contains('open') ? 440 : 60};
-function openSheet(html) {
-  content.innerHTML = html; toast.classList.remove('on');
+function openSheet(html, list) {
+  content.innerHTML = (only && !list ? `<button class="volver" data-list="${only}">‹ ${L('Volver a la lista', 'Back to the list')}</button>` : '') + html; toast.classList.remove('on');
   sheet.scrollTop = 0;
   sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
   document.body.classList.add('sheet');
@@ -709,6 +724,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 }
 
 function select(item) {
+  if (item) markZone(null);
   if (current?.type === 'route') { rlabels[current.id].classList.remove('on'); map.setFilter('r-sel', ['==',['get','id'],'']); }
   if (current?.type === 'place') pins[current.id].querySelector('.pin').classList.remove('on');
   if (current?.type === 'fig') fpins[current.id]?.classList.remove('on');
@@ -877,7 +893,7 @@ function rise() {
 // loading bar: follows the map tiles that have arrived out of those asked for, and creeps forward a little
 // on its own so it never looks stuck; it only reaches the end when the map is ready
 const tiles = new Map();
-const tkey = e => e.sourceId + '/' + e.tile.tileID.key;
+const tkey = e => e.sourceId + '/' + e.tile?.tileID?.key;
 map.on('dataloading', e => { if (e.tile && !tiles.has(tkey(e))) tiles.set(tkey(e), false); });
 map.on('data', e => { if (e.tile) tiles.set(tkey(e), true); });
 map.on('error', e => { if (e.tile) tiles.set(tkey(e), true); });
@@ -1164,10 +1180,12 @@ function refreshCBtn() {
 cbtn.onclick = () => myCoupons();
 refreshCBtn();
 content.addEventListener('click', e => {
-  const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place],[data-wa],[data-share],[data-print],[data-ask],[data-fig],[data-route]'); if (!b) return;
+  const b = e.target.closest('[data-coupon],[data-show],[data-mine],[data-place],[data-wa],[data-share],[data-print],[data-ask],[data-fig],[data-route],[data-list],[data-summit]'); if (!b) return;
   if (b.dataset.coupon) { const a = activeFor(b.dataset.coupon); a ? showCoupon(a.code) : couponForm(b.dataset.coupon); }
   else if (b.dataset.fig) b.classList.contains('btn') ? (have.has(b.dataset.fig) ? openSticker(figOf(b.dataset.fig)) : (openSticker(figOf(b.dataset.fig)), arrived(shownFig, figu))) : openSticker(figOf(b.dataset.fig));
   else if (b.dataset.route) openRoute(b.dataset.route);
+  else if (b.dataset.list) openList(b.dataset.list);
+  else if (b.dataset.summit) openSummit(G.summits.find(s => s.id === b.dataset.summit));
   else if (b.dataset.ask) askForm(b.dataset.ask, b.dataset.trip);
   else if (b.dataset.show) showCoupon(b.dataset.show);
   else if (b.dataset.mine) myCoupons();
@@ -1175,6 +1193,54 @@ content.addEventListener('click', e => {
   else if (b.dataset.share) sharePlace(G.places.find(p => p.id === b.dataset.share));
   else if (b.dataset.place) openPlace(G.places.find(p => p.id === b.dataset.place));
 });
+
+// ---------- zones: one tap and the map flies there; "Recorrer" goes through all of them ----------
+let spin = 0, step = null;
+const zbar = $('#zones'), ZONES = G.zones || [];
+zbar.innerHTML = `<button id="tour" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span></span></button>` + ZONES.map(z => `<button data-z="${z.id}" aria-pressed="false">${esc(z.name)}</button>`).join('');
+let zone = null;
+function markZone(id) {
+  zone = id; zbar.querySelectorAll('[data-z]').forEach(b => { const on = b.dataset.z === id; b.setAttribute('aria-pressed', on);
+    if (on) zbar.scrollTo({left:b.offsetLeft - zbar.clientWidth / 2 + b.offsetWidth / 2, behavior:still ? 'auto' : 'smooth'}); });
+}
+function turnSlowly() {
+  if (still) return; const me = spin = Math.random(); let a = performance.now();
+  const f = t => { if (spin !== me) return; map.setBearing(map.getBearing() + Math.min(250, t - a) * .004); a = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
+}
+function goZone(id, ms) {
+  const z = ZONES.find(z => z.id === id); if (!z) return;
+  closeSheet(); markZone(id);
+  const cam = z.c ? {center:z.c, zoom:z.z - (mobile() ? .6 : 0), pitch:z.p, bearing:z.b} : START, a = map.getCenter(), b = maplibregl.LngLat.convert(cam.center);
+  fly(c => map.flyTo(c), {...cam, padding:{top:0,bottom:0,left:0,right:0}, curve:1.25, duration:ms || Math.min(5200, 2200 + Math.hypot(a.lng - b.lng, a.lat - b.lat) * 9000), essential:true});
+  if (z.gira && !step) { const me = spin = Math.random(); map.once('idle', () => { if (spin === me) turnSlowly(); }); }   // once the photo is in
+}
+function tour(on) {
+  clearTimeout(step); step = null; const b = $('#tour'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? L('Parar', 'Stop') : L('Recorrer', 'Tour');
+  if (!on) return;
+  let i = ZONES.findIndex(z => z.id === zone);
+  const next = () => { step = setTimeout(next, still ? 6000 : 9000); if (document.hidden) return; i = (i + 1) % ZONES.length; goZone(ZONES[i].id, 5000); };
+  next();
+}
+zbar.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'tour') return tour(!step); if (only) toggle(only); goZone(b.dataset.z); };
+// any touch takes the controls back
+addEventListener('pointerdown', e => { spin = 0; if (step && !e.target.closest?.('#tour')) tour(false); }, true);
+addEventListener('wheel', () => { spin = 0; if (step) tour(false); }, {passive:true, capture:true});
+addEventListener('keydown', e => { spin = 0; if (step && !e.target.closest?.('#tour')) tour(false); }, true);
+tour(false); markZone('todo');
+
+// each layer opens the list of what it has
+function openList(k) {
+  const c = G.cats[k], row = (attr, id, name, info, col = c.color) => `<button class="li" data-${attr}="${esc(id)}" style="--c:${col}"><i></i><span>${esc(name)}</span><small>${esc(info || '')}</small></button>`;
+  let h = '';
+  if (LINE_CATS.includes(k) && k !== 'ascensiones') {
+    const l = Object.keys(G.routes).filter(id => catOf(id) === k).sort((a, b) => STATS[a].km - STATS[b].km), r = id => row('route', id, G.routes[id].name, `${STATS[id].km.toLocaleString(LOC)} km`, G.routes[id].color), kind = id => G.routes[id].kind;
+    const part = (t, f) => { const q = l.filter(f); return q.length ? (t ? `<h3>${t}</h3>` : '') + q.map(r).join('') : ''; };
+    h = k !== 'rutas' ? part('', () => 1) : part(L('Caminatas', 'Hikes'), id => kind(id) === 'ida') + part(L('Travesías de varios días', 'Multi-day treks'), id => kind(id) === 'circuito') + part(L('Enlaces y variantes', 'Links and alternatives'), id => ['enlace', 'variante'].includes(kind(id)));
+  } else if (k === 'ascensiones') h = G.summits.map(s => row('summit', s.id, s.name, `${s.alt.toLocaleString(LOC)} m`)).join('');
+  else h = G.places.filter(p => p.cat === k).map(p => row('place', p.id, p.name, p.kind === p.name || p.generic ? '' : p.kind)).join('');
+  select(null);
+  openSheet(`<div style="height:8px"></div><h2>${esc(c.name)}</h2>${k === 'rutas' ? `<p>${L('Tocá uno para ver el recorrido. Los kilómetros son de ida, salvo en las travesías.', 'Tap one to see the track. Distances are one way, except for multi-day treks.')}</p>` : ''}${h}`, true);
+}
 
 // ---------- álbum de figuritas: se ganan con el GPS al llegar y quedan guardadas en el celular ----------
 // Same album as the Comarca map: no accounts and no server. The landscapes come from tools/album.py.

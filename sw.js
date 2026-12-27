@@ -2,7 +2,7 @@
 // Pages and data: served from the cache at once, refreshed in the background (revalidated, so the HTTP cache never hands back a stale copy).
 // Relief, granite and libraries: cache first (they never change for a given build).
 // Satellite: saved as the person looks at the map, up to SAT_MAX tiles.
-const SHELL = 'chalten-shell-7abd52d73a';
+const SHELL = 'chalten-shell-a40544c21f';
 const LOCAL = 'chalten-local-9be27e0fec';     // our sculpted relief and granite tiles
 const DEM = 'chalten-dem';                     // Mapterhorn relief, same URLs every build
 const SAT = 'chalten-sat';
@@ -11,7 +11,7 @@ const KEEP = [SHELL, LOCAL, DEM, SAT, LIBS];
 const SAT_MAX = 3000;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(['guia.html', 'data.js', 'data-en.js', 'lib/qrcode.js', 'manifest.webmanifest'].map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(['./', 'guia.html', 'data.js', 'data-en.js', 'lib/qrcode.js', 'manifest.webmanifest'].map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

@@ -9,6 +9,20 @@ window.GUIA = {
     servicios: {name: 'Servicios', color: '#9be08a'}
   },
 
+  // Barra de abajo: cada zona es una vista [centro, zoom, inclinación, rumbo]. gira: da una vuelta despacio al llegar.
+  zones: [
+    {id: 'todo', name: 'Fitz y Torre'},
+    {id: 'pueblo', name: 'El pueblo', c: [-72.8880, -49.3300], z: 15.1, p: 58, b: -62, gira: 1},
+    {id: 'condores', name: 'Cóndores y Águilas', c: [-72.8800, -49.3415], z: 14.3, p: 66, b: -58},
+    {id: 'tres', name: 'Laguna de los Tres', c: [-72.9900, -49.2800], z: 13.0, p: 70, b: -72},
+    {id: 'torre', name: 'Laguna Torre', c: [-73.0250, -49.3200], z: 12.5, p: 71, b: -66},
+    {id: 'pliegue', name: 'Pliegue Tumbado', c: [-72.9700, -49.3560], z: 13.0, p: 64, b: -45},
+    {id: 'electrico', name: 'Río Eléctrico', c: [-73.0050, -49.2380], z: 12.7, p: 62, b: -120},
+    {id: 'hielo', name: 'Hielo Continental', c: [-73.1150, -49.2920], z: 12.5, p: 66, b: 62},
+    {id: 'huemul', name: 'Vuelta al Huemul', c: [-73.0200, -49.4400], z: 11.9, p: 60, b: -20},
+    {id: 'desierto', name: 'Lago del Desierto', c: [-72.8650, -49.0550], z: 12.3, p: 62, b: 8}
+  ],
+
   routes: {
     tres: {name: 'Laguna de los Tres', color: '#ff7a3d', kind: 'ida', dif: 'Media-alta', difN: 3, time: '8 a 10 h ida y vuelta', park: 10,
            photo: 'img/amanecer-tres-s.webp',

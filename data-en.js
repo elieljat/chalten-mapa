@@ -1,6 +1,8 @@
 // English text for the guide. Only what changes from data.js; place and route names stay in Spanish
 // (that is how they appear on trail signs and maps), except the circuits, which English guides name.
 window.GUIA_EN = {
+  zones: [{id: 'todo', name: 'Fitz & Torre'}, {id: 'pueblo', name: 'The town'}, {id: 'condores', name: 'Cóndores & Águilas'}, {id: 'electrico', name: 'Eléctrico river'},
+    {id: 'hielo', name: 'Ice Field'}, {id: 'huemul', name: 'Huemul circuit'}],
   cats: {
     rutas: {name: 'Hiking'}, ascensiones: {name: 'Climbing'}, esqui: {name: 'Ski'},
     dormir: {name: 'Stay'}, comer: {name: 'Eat'}, servicios: {name: 'Services'}
